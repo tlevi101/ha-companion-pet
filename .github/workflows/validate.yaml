@@ -17,6 +17,8 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
+          # Only needed for the public catalog, which this repository is not in.
+          ignore: description topics
 
   hassfest:
     runs-on: ubuntu-latest
