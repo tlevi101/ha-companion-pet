@@ -72,7 +72,8 @@ export default {
     "...krRkkrrRkkwwwwckc",
     "...kk...kkk..kkkk.kk",
   ]),
-  umbrellaPole: sprite(Array(27).fill("kN")),
+  raindrop: sprite(["a", "b", "b", "B"]),
+  splash: sprite(["b..b", ".bb."]),
   umbrellaHook: sprite(["....kN", "....kN", "kk..kN", "kNkkNk", ".kkkk."]),
   icePack: sprite([
     ".......kkkk.....",

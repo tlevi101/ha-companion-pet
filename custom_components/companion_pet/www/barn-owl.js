@@ -1,196 +1,329 @@
-import { flip, mirrored, palette, sprite } from "./sprite.js";
+import { flip, palette, sprite } from "./sprite.js";
 
 /**
- * Barn owl (Tyto alba, "gyöngybagoly").
+ * Barn owl (Tyto alba, "gyöngybagoly"), sitting on its branch.
  *
- * All positions are stage pixels for a pet standing in the middle of the
- * 56x48 stage. A new character only has to export the same shape.
+ * All positions are stage pixels for a pet in the middle of the 64x70 stage.
+ * A new character only has to export the same shape.
  */
 
 const colors = palette({
-  k: "#4a2f1d", // outline
-  b: "#d19a55", // buff
-  B: "#a9713a", // dark buff
-  l: "#e9c486", // light buff
-  w: "#fffaf0", // white
-  c: "#eadfca", // white in shade
-  g: "#9c8467", // pearls on the chest
-  e: "#1d1512", // eyes
+  k: "#4d3120", // outline
+  K: "#a58a6b", // outline of the chest
+  o: "#a5622f", // rim of the face
+  l: "#e6b777", // light buff
+  b: "#cf9450", // buff
+  B: "#ad7238", // dark buff
+  d: "#875428", // buff in shade
+  s: "#93857a", // grey
+  S: "#73675f", // dark grey
+  w: "#fffdf8", // white
+  W: "#f8f0e2", // white, second tone
+  c: "#e2d4bf", // white in shade
+  C: "#c5b196", // white in deep shade
+  t: "#f0dcc0", // tan around the eyes
+  q: "#b79f84", // pearls on the chest
+  n: "#a0714a", // branch, lit
+  N: "#7d5437", // branch
+  m: "#694530", // bark
+  M: "#5e3d28", // branch in shade
+  x: "#3f2a1e", // outline of the branch
+  u: "#8dbb5e", // leaf, lit
+  V: "#6a9c4a", // leaf
+  v: "#4d7a3d", // leaf vein
+  U: "#35552e", // outline of the leaves
+  f: "#8b7a6b", // feet
+  e: "#1d1411", // eyes, open beak
   h: "#ffffff", // eye highlight
-  p: "#e8a79a", // beak
-  P: "#b9705f", // open beak
-  f: "#d8a48f", // feet
+  p: "#e0b0a0", // beak
+  P: "#a7756a", // beak in shade
+  i: "#eadcc6", // top of the beak
   r: "#f4b8a8", // blush
 });
 
-const head = mirrored([
-  ".......kkkkkk",
-  ".....kkbbbbbb",
-  "....kblbbBbbb",
-  "...kblbbbbbBb",
-  "..kblbbkkkkbb",
-  "..kbbkkwwwwkb",
-  ".kblbkwwwwwwk",
-  ".kbbkwwwwwwww",
-  ".kbbkwwwwwwww",
-  ".kbbkwwwwwwww",
-  ".kbbkwwwwwwww",
-  ".kbbkwwwwwwww",
-  ".kbbkcwwwwwww",
-  "..kbbkcwwwwww",
-  "..kBbbkcwwwww",
-  "...kBbbkccwww",
-  "....kkBbkkccc",
-  "......kkkkkkk",
+const tail = sprite([
+  ".kkkkkkkkkk.",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSddSddSddSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  "kSddSddSddSk",
+  "kSbbSbbSbbSk",
+  "kSbbSbbSbbSk",
+  ".kbbSbbSbbk.",
+  "..kbSbbSbk..",
+  "...kkkkkk...",
 ]);
 
-const body = mirrored([
-  "....kbbwwwww",
-  "...kbbwwwwww",
-  "..kbbwwwwwww",
-  "..kbbwwgwwww",
-  ".kbbwwwwwwww",
-  ".kbbwwwwwgww",
-  ".kbbwgwwwwww",
-  ".kbbwwwwwwww",
-  ".kbbwwwgwwww",
-  ".kbbcwwwwwgw",
-  "..kbbwwwwwww",
-  "..kbbcwgwwww",
-  "...kbbcwwwww",
-  "....kkbccwww",
-  "......kkkccc",
-  ".........kkk",
+const perch = sprite([
+  "...U............................................",
+  "..UuUU..........................................",
+  ".UvvuuU.........................................",
+  ".UVVvuuU........................................",
+  "..UVVvuuU.......................................",
+  "...UVVvuuU...................xxxxxxxxx..........",
+  "....UVVvvU............xxxxxxxnnnnnnnnnxxxxxxx...",
+  ".xxxxUUVUxxxxxxxxxxxxxnnnnnnnnnnnnnnnnnnnnnnnxx.",
+  "xnnnnnnUnnnnnnnnnnnnnnnNmNNNNNNNNmNNNNNNNNmNnnnx",
+  "xNNNmNNnnnnnnnnnNNNNNNmNNNMMMMMMMMMMMMMMMNNNNNNx",
+  "xMMMNNNNNNNmNNNNNNNMMMMMMxxxxxxxxxxxxxxxUUUUMMMx",
+  ".xxxxMMMMMMMMMMMMMxxxxxxx..............UvvuuUxx.",
+  ".....xxxxxxxxxxxxx.....................UVvvuuU..",
+  "........................................UVVvuuU.",
+  ".........................................UVVvvuU",
+  "..........................................UVVvvU",
+  "...........................................UUUU.",
 ]);
 
-const feet = mirrored(["......fff.", ".....f.f.f"]);
+const body = sprite([
+  ".........KKKKKK.........",
+  ".......KKwwwwwwKK.......",
+  "......KwwwwwwwwwwK......",
+  ".....KwwwwwwwwwwwwK.....",
+  "....KwwwwwwwwwwwwWWK....",
+  "...KwwwwwwwwwwwwWWWWK...",
+  "...KwwwwwwwwwwwWWWWWK...",
+  "..KwwwwwwwwwwwWWWWWWWK..",
+  "..KwqwwwqwwwwWWWqWWWqK..",
+  ".KwwwwwwwwwwWWWWWWWWWWK.",
+  ".KwwwwwwwwwwWWWWWWWWWWK.",
+  ".KwwwwqwwwqWWWqWWWWWWWK.",
+  ".KwwwwwwwwWWWWWWWWWWWWK.",
+  ".KwwwwwwqWWWqWWWqWWWWWK.",
+  "KwwwwwwwWWWWWWWWWWWWWccK",
+  "KwwwwwwWWWWWWWWWWWWWcccK",
+  "KwwwwwqWWWWWWWqWWWqcccqK",
+  "KwwwwWWWWWWWWWWWWWcccccK",
+  ".KwwqWWWqWWWWWWWqcccqcK.",
+  ".KwWWWWWWWWWWWWWccccccK.",
+  ".KWWWWWWWWWWWWWcccccccK.",
+  ".KWWWWqWWWqWWWqcccccccK.",
+  ".KWWWWWWWWWWWcccccccccK.",
+  "..KWWWWWWWWWcccccccccK..",
+  "..KWWWWWqWWWqcccqcccCK..",
+  "...KWWWWcWWccWWWcWWCK...",
+  "...KWWWWcWWccWWWcWWCK...",
+  "....KWWWcWWccWWWcWWK....",
+  "....KWWWcWWccWWWcWWK....",
+  "....KWWWcWWccWWWcWWK....",
+  "....KWffffWccWffffWK....",
+  ".....KfKfKKKKKfKfKK.....",
+]);
+
+const head = sprite([
+  "........kkkkkkkk........",
+  "......kklsllllllkk......",
+  ".....kslWlllllllbsk.....",
+  "...kklllllllWlsbbbbkk...",
+  "..kllooooolslbooooobbk..",
+  "..koowwwwwobboWWWWWook..",
+  ".kowwwwwwwwooWWWWWWWWok.",
+  "kowwwwwwwwwWWWWWWWWWWWok",
+  "kowwwwwwwwwWWWWWWWWWWWok",
+  "kowwwwwwtttWWtttWWWWWWok",
+  "kowwwwwwtttWWtttWWWWWWok",
+  "kowwwwwwtttWWtttWWWWWWok",
+  "kowwwwwwtttWWtttWWWWWWok",
+  "kowwwwwwwwwWWWWWWWWWWWok",
+  "kbowwwwwwwwWWWWWWWWWWodk",
+  "kbboowwwwwwWWWWWWWWoodWk",
+  ".kbbboowwwwWWWWWWoosddk.",
+  "..kbbsbocccWWcccoBdddk..",
+  "..kbbbbBoccWWccodddddk..",
+  "...kkBBBBocWWcoddddkk...",
+  ".....kBsBBoWWoddddk.....",
+  "......kkWBBooddskk......",
+  "........kkkkkkkk........",
+]);
 
 const wingDown = sprite([
-  "...kk.",
-  "..kbbk",
-  ".kblbk",
-  ".kbbbk",
-  "kblbBk",
-  "kbbbbk",
-  "kbBbBk",
-  "kbbbbk",
-  "kBbBbk",
-  ".kbbk.",
-  ".kBbk.",
-  "..kk..",
+  "....kk......",
+  "...kllk.....",
+  "..kslllk....",
+  ".klllllbk...",
+  ".klllllbk...",
+  "klllwlbbbk..",
+  "klllslbbbk..",
+  "klllllbbbbk.",
+  "kllllbbbbbk.",
+  "kllllwbbbbk.",
+  "kllllsbbbbk.",
+  "klllbbbbbbBk",
+  "klllbbbbbbBk",
+  "kllbbbwbbBBk",
+  "kllbbbsbbBBk",
+  "kllBBbbBBBBk",
+  "kwbbbBBBBBBk",
+  ".kbbbbbwBBBk",
+  ".kBbbbbsBBBk",
+  ".kbBBbbBBBBk",
+  ".kwbbbBBBBBk",
+  "..kbdBBdBBdk",
+  "..kBdBBdBBdk",
+  "..kBdBBdBBdk",
+  "...kdSSdSSk.",
+  "...kdBBdBBk.",
+  "....kBBdBBk.",
+  ".....kBdBk..",
+  "......kkk...",
 ]);
 
 const wingWaveHigh = sprite([
-  "..kkk.......",
-  ".klllkk.....",
-  ".kblbblk....",
-  "kbbbbbblk...",
-  "kbBbbbbblk..",
-  ".kbbBbbbblk.",
-  "kbbbbbBbbblk",
-  "kBbbbbbbBbbk",
-  ".kkBbbbbbbbk",
-  "...kkBbbbbbk",
-  ".....kkkbbbk",
-  "........kkk.",
+  "..kkk..............",
+  ".kBBdkk............",
+  ".kBBdBBkk..........",
+  "kdBBdBBdBk.........",
+  "kdSSdSSdbbk........",
+  ".kBBdBBbbbbk.......",
+  ".kBBdBbbbbbsk......",
+  ".kBBBBbbBBBblk.....",
+  "..kBBBwBBbbbllk....",
+  "..kBBBsbbbbbwllk...",
+  "...kBBBbbbbbsllk...",
+  "...kBBBbbbbbllllk..",
+  "....kBBwbbbbblllk..",
+  ".....kBsbbbbbwlllk.",
+  "......kBbbbbbslllk.",
+  ".......kbbbbbllllk.",
+  "........kbbbblllllk",
+  ".........kbbbbwlllk",
+  "..........kkbbsllk.",
+  "............kklllk.",
+  "..............kkk..",
 ]);
 
 const wingWaveLow = sprite([
-  "...kkkk.......",
-  ".kklllbkkk....",
-  "kbbbbblbbbkk..",
-  "kBbbBbbbbbblk.",
-  ".kbbbbbBbbbbbk",
-  "kbbBbbbbbBbbbk",
-  "kkBbbbbbbbbbbk",
-  "..kkkBbkbbbbk.",
-  ".....kkkkbbk..",
-  ".........kk...",
+  "............kkkkkkk.",
+  "..........kklllllllk",
+  "........kklllwlllllk",
+  "......kklllllslllllk",
+  ".....klllllllllllllk",
+  "....kbbbwbbbbbbbbbbk",
+  "...kbbbbsbbbbbwbbbk.",
+  "..kBbbbbbbbbbbsbbk..",
+  ".kBBBBbbbbbbbbbbk...",
+  "kdSSdBBBBwbbbbbk....",
+  "kdBBdBBBBsBBBBk.....",
+  "kdBBdBBBBBBBkk......",
+  "kdBBdBBBBBkk........",
+  "kdSSdSSdkk..........",
+  ".kkkkkkk............",
 ]);
 
-const wingToHead = sprite([
-  "....kkk..",
-  "...klllk.",
-  "..kbblbk.",
-  "..kbbbk..",
-  ".kbBbbk..",
-  ".kbbbk...",
-  "kbbBbk...",
-  "kbbbbk...",
-  "kbBbbk...",
-  "kbbbbbk..",
-  "kbbBbbk..",
-  ".kbbbbbk.",
-  ".kbBbbbbk",
-  "..kbbbbbk",
-  "...kkbbbk",
-  ".....kkk.",
+const wingHead = sprite([
+  ".....kkk..",
+  "....kdBBk.",
+  "...kSdSSk.",
+  "...kBdBBdk",
+  "..kBBdBBdk",
+  "..kBBdBBdk",
+  "..kSSdSSdk",
+  ".kwBBBbbdk",
+  ".ksBBbbbwk",
+  ".kBBBbbBsk",
+  ".kBBbBBbbk",
+  "kBBwbbbbbk",
+  "kBBsbbbbBk",
+  "kBBbbbbBlk",
+  "kBbbbbbblk",
+  "kBbbwbbllk",
+  "kbbbsblllk",
+  "kbbbbblllk",
+  "kbbbblllk.",
+  "kbbbbwllk.",
+  "kbbblsllk.",
+  "kbbbllllk.",
+  "kbbllllk..",
+  "kbblllwk..",
+  "kbllllk...",
+  ".kllllk...",
+  ".klllk....",
+  "..kkk.....",
 ]);
 
 const wingAcross = sprite([
-  ".kkk........",
-  "kbbbkkk.....",
-  "kbBbbblkkk..",
-  "kbbbBbbbblk.",
-  ".kbbbbBbbblk",
-  "..kkbbbbblk.",
-  "....kkkkkk..",
+  "....kk................",
+  "..kkwbkkkk............",
+  ".kllsbbbbbkkk.........",
+  "kllllbbbbbsBBkk.......",
+  ".kllllbbbbbbBBBk......",
+  ".klllwlbbbbbbBBBkk....",
+  "..kllsllbbbwbBBBBBk...",
+  "...klllllbbsbbBBBBdk..",
+  "....kklllbbbBBBBSSdSk.",
+  "......klllbbbbbbBBdBk.",
+  ".......kklBBwbbdBBdBBk",
+  ".........kkksbBdBBdBk.",
+  "............kkkkSSkk..",
+  "................kk....",
 ]);
 
 const wingReach = sprite([
-  ".kkkk.........",
-  "klllbkkkk.....",
-  "kbbbblbbbkkk..",
-  ".kBbbbbbbbblk.",
-  "kbbbbBbbbbbbbk",
-  "kBbbbbbbBbbbbk",
-  ".kkkBbbkbbbbk.",
-  "....kkk.kbbk..",
-  ".........kk...",
+  "...............kkkk.......",
+  ".........kkkkkkllllkkkk...",
+  "......kkkbllllwllllllllkk.",
+  "....kkBbbbbbblslllllwllllk",
+  "..kkdBBbbbbbbbbbllllsllllk",
+  ".kBBdBBBBwbbbbbbbbbllllllk",
+  "kdSSdSSBBsBBbbbwbbbbbbllk.",
+  "kdBBdBBBBBbbbbbsbbbbbwkk..",
+  "kdBBdBBBBBBBBbbbbbbbkk....",
+  ".kkBdBBBBBwBBBBBbkkk......",
+  "...kkkkddBskkkkkk.........",
+  ".......kkkk...............",
 ]);
 
+// Drawn for the viewer's left side; the right eye is mirrored.
 const eyes = {
-  open: sprite([".ee.", "ehee", "eeee", "eeee", ".ee."]),
-  closed: sprite(["....", "....", "e..e", ".ee.", "...."]),
-  happy: sprite(["....", ".ee.", "e..e", "....", "...."]),
-  wide: sprite([".ee.", "ehhe", "ehee", "eeee", ".ee."]),
-  tired: sprite(["....", "..ee", "eehe", "eeee", ".ee."]),
-  hurt: sprite(["....", "ee..", "..ee", "ee..", "...."]),
+  open: sprite([".ee", "ehe", "eee", "ee."]),
+  closed: sprite(["...", "...", "eee", "..."]),
+  happy: sprite(["...", ".e.", "e.e", "..."]),
+  wide: sprite(["eee", "ehe", "eee", "eee"]),
+  tired: sprite(["...", "eee", ".ee", "..."]),
+  hurt: sprite(["e..", ".ee", "e..", "..."]),
 };
 
 export default {
   colors,
-  body: { sprite: body, x: 16, y: 29 },
-  feet: { sprite: feet, x: 18, y: 45 },
-  head: { sprite: head, x: 15, y: 13 },
+  tail: { sprite: tail, x: 26, y: 54 },
+  // What the pet sits on stays in place when it jumps.
+  perch: { sprite: perch, x: 8, y: 52 },
+  body: { sprite: body, x: 20, y: 28 },
+  head: { sprite: head, x: 20, y: 12 },
   beak: {
-    x: 27,
+    x: 31,
     y: 23,
-    closed: sprite(["pp", "pp", "pp", "PP"]),
-    open: sprite(["pp", "pp", "PP", "PP", "pp"]),
+    closed: sprite(["ii", "pp", "pp", "pp", "PP"]),
+    open: sprite(["ii", "pp", "pp", "ee", "ee", "PP"]),
   },
-  blush: { sprite: sprite(["rr"]), x: [20, 34], y: 26 },
-  eyes: { sprites: eyes, mirror: ["hurt", "tired"], x: [21, 31], y: 20 },
+  blush: { sprite: sprite(["rrr"]), x: [23, 38], y: 27 },
+  eyes: { sprites: eyes, x: [25, 36], y: 21 },
   // Wings are drawn for the viewer's left side; the right one is mirrored.
+  // They sit behind the body, unless they are in front of everything.
   wings: {
-    down: { sprite: wingDown, x: 14, y: 30 },
-    waveHigh: { sprite: wingWaveHigh, x: 8, y: 23 },
-    waveLow: { sprite: wingWaveLow, x: 5, y: 27 },
-    head: { sprite: wingToHead, x: 11, y: 18, front: true },
-    across: { sprite: wingAcross, x: 14, y: 33, front: true },
-    reach: { sprite: wingReach, x: 6, y: 27 },
+    down: { sprite: wingDown, x: 16, y: 29 },
+    waveHigh: { sprite: wingWaveHigh, x: 7, y: 21 },
+    waveLow: { sprite: wingWaveLow, x: 7, y: 32 },
+    head: { sprite: wingHead, x: 15, y: 15, front: true },
+    across: { sprite: wingAcross, x: 17, y: 37, front: true },
+    reach: { sprite: wingReach, x: 1, y: 35 },
   },
   mirrorWing: ({ sprite: art, x, ...rest }) => ({
     ...rest,
     sprite: flip(art),
-    x: 56 - x - art.w,
+    x: 64 - x - art.w,
   }),
   // Where things are worn or held.
   anchors: {
-    neck: [17, 29],
-    glasses: [19, 20],
-    forehead: [17, 9],
-    rightHand: [41, 34],
-    wrist: [22, 32],
+    neck: [21, 32],
+    glasses: [23, 20],
+    forehead: [22, 7],
+    rightHand: [44, 44],
+    wrist: [30, 39],
   },
 };

@@ -95,7 +95,7 @@ const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "") => {
   const picture = new Picture(columns * w, names.length * h, [62, 70, 84, 255]);
   names.forEach((name, row) =>
     ANIMATIONS[name].forEach((frame, col) =>
-      picture.draw({ frame, accessories, tick: col }, col * w, row * h, scale),
+      picture.draw({ frame, accessories, tick: col, rain: col }, col * w, row * h, scale),
     ),
   );
   save(out, [{ picture }]);
@@ -113,15 +113,16 @@ const film = (path, scenes, { columns, scale, ms }) => {
       let left = time % list.reduce((sum, frame) => sum + frame.ms, 0);
       return list.findIndex((frame) => (left -= frame.ms) < 0);
     });
-    if (last === current.join()) {
+    const rain = scenes.some(({ worn }) => worn?.includes("umbrella")) ? Math.floor(time / 120) : 0;
+    if (last === current.join() + rain) {
       frames.at(-1).ms += step;
       continue;
     }
-    last = current.join();
+    last = current.join() + rain;
     const picture = new Picture(columns * WIDTH * scale, rows * HEIGHT * scale);
     scenes.forEach(({ animation, worn = [] }, i) =>
       picture.draw(
-        { frame: ANIMATIONS[animation][current[i]], accessories: new Set(worn), tick: current[i] },
+        { frame: ANIMATIONS[animation][current[i]], accessories: new Set(worn), tick: current[i], rain },
         (i % columns) * WIDTH * scale,
         Math.floor(i / columns) * HEIGHT * scale,
         scale,
@@ -136,7 +137,7 @@ const assets = () => {
   const frame = ANIMATIONS.idle[0];
   for (const [name, scale] of [["icon", 8], ["icon@2x", 16]]) {
     const picture = new Picture(32 * scale, 32 * scale);
-    picture.draw({ frame }, 0, 0, scale, [12, 13, 32, 32]);
+    picture.draw({ frame }, 0, 0, scale, [16, 11, 32, 32]);
     save(new URL(`custom_components/companion_pet/brand/${name}.png`, ROOT).pathname, [{ picture }]);
   }
   film(

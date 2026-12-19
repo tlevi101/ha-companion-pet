@@ -6,7 +6,7 @@ A small pixel art barn owl that lives on your dashboard. It sleeps at night, wav
 
 The owl knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
 
-- **Light.** Sprites are drawn on a 56×48 pixel canvas, a few times per second at most, and not at all while the card is off screen. No animation library, no build step, about 33 kB of plain JavaScript.
+- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 40 kB of plain JavaScript.
 - **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the owl, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
 - **In sync.** Timing happens in Home Assistant, so every screen shows the same thing.
 
@@ -38,7 +38,7 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 | `number.owl_animation_duration` | Seconds the next animation lasts. `0` means until it is changed |
 | `text.owl_message` | The text in the speech bubble. Empty means no bubble |
 | `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
-| `switch.owl_umbrella`, `switch.owl_scarf`, `switch.owl_sunglasses` | Accessories, which go with any animation and with each other |
+| `switch.owl_umbrella`, `switch.owl_scarf`, `switch.owl_sunglasses` | Accessories, which go with any animation and with each other. While the umbrella is out, it rains |
 
 ![The owl with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
 

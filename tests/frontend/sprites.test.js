@@ -79,6 +79,23 @@ test("each accessory and talking are visible", () => {
   assert.notEqual(render({ frame, talking: true }), plain);
 });
 
+test("it rains around the umbrella, and only then", () => {
+  const frame = ANIMATIONS.idle[0];
+  const umbrella = new Set(["umbrella"]);
+  assert.equal(render({ frame, rain: 1 }), render({ frame, rain: 2 }));
+  const pictures = Array.from({ length: 14 }, (_, rain) =>
+    Buffer.from(render({ frame, accessories: umbrella, rain }), "base64"),
+  );
+  assert.equal(new Set(pictures.map(String)).size, pictures.length);
+  for (const picture of pictures) {
+    // Below the canopy, above the branch: nothing moves where the owl sits.
+    for (let y = 12; y < 50; y++) {
+      const row = (image) => image.subarray((y * WIDTH + 16) * 4, (y * WIDTH + 53) * 4);
+      assert.ok(row(picture).equals(row(pictures[0])), `a drop got under the umbrella at y ${y}`);
+    }
+  }
+});
+
 test("an unknown character falls back to the owl", () => {
   const frame = ANIMATIONS.idle[0];
   assert.equal(render({ frame, character: "dragon" }), render({ frame }));

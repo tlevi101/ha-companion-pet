@@ -1,6 +1,7 @@
 import { ANIMATIONS, HEIGHT, WIDTH, compose } from "./stage.js";
 
 const TALK_INTERVAL = 160;
+const RAIN_INTERVAL = 120;
 
 /**
  * Draws a scene on a canvas, waking up only when a frame ends. Nothing is
@@ -54,6 +55,10 @@ export class Player {
     return ANIMATIONS[this._scene.animation] ?? ANIMATIONS.idle;
   }
 
+  get _raining() {
+    return this._scene.accessories.has("umbrella");
+  }
+
   _restart() {
     this._frame = 0;
     this._frameEnds = undefined;
@@ -63,11 +68,11 @@ export class Player {
     clearTimeout(this._timer);
     const now = performance.now();
     this._frameEnds ??= now + this._frames[this._frame].ms;
-    const wait = this._frameEnds - now;
-    this._timer = setTimeout(
-      () => this._advance(),
-      Math.max(0, now < this._talkUntil ? Math.min(wait, TALK_INTERVAL) : wait),
-    );
+    let wait = this._frameEnds - now;
+    if (now < this._talkUntil) wait = Math.min(wait, TALK_INTERVAL);
+    // Timers may fire a touch early: aim just past the step, not to draw it twice.
+    if (this._raining) wait = Math.min(wait, RAIN_INTERVAL - (now % RAIN_INTERVAL) + 2);
+    this._timer = setTimeout(() => this._advance(), Math.max(0, wait));
   }
 
   _advance() {
@@ -89,6 +94,7 @@ export class Player {
         : (this._frames.find((frame) => frame.still) ?? this._frames[0]),
       talking: now < this._talkUntil ? Math.floor(now / TALK_INTERVAL) % 2 === 0 : undefined,
       tick: this._frame,
+      rain: this._running ? Math.floor(now / RAIN_INTERVAL) : 0,
     });
     this._context.putImageData(this._image, 0, 0);
   }
