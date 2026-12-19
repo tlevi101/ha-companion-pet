@@ -1,0 +1,50 @@
+play_animation:
+  target:
+    entity:
+      integration: companion_pet
+      domain: select
+  fields:
+    animation:
+      required: true
+      example: wave
+      selector:
+        select:
+          translation_key: animation
+          options:
+            - idle
+            - sleep
+            - wave
+            - happy
+            - ice_pack
+            - check_watch
+            - open_window
+            - alert
+    duration:
+      example: 5
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+          mode: box
+
+say:
+  target:
+    entity:
+      integration: companion_pet
+      domain: text
+  fields:
+    message:
+      required: true
+      example: Take a coat, it will be 7 degrees in the morning!
+      selector:
+        text:
+          multiline: true
+    duration:
+      example: 20
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+          mode: box

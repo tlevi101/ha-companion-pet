@@ -1,0 +1,9 @@
+{
+  "name": "ha-companion-pet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/frontend/",
+    "assets": "node tools/render.mjs assets"
+  }
+}

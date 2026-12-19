@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adopt a pet",
+        "description": "A barn owl will move in. Afterwards, add the Companion Pet card to a dashboard.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "What to call your pet. The names of its entities start with it."
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "animation_duration": {
+        "name": "Animation duration"
+      },
+      "message_duration": {
+        "name": "Message duration"
+      }
+    },
+    "select": {
+      "animation": {
+        "name": "Animation",
+        "state": {
+          "alert": "Alert",
+          "check_watch": "Checking the time",
+          "happy": "Happy",
+          "ice_pack": "Holding an ice pack",
+          "idle": "Idle",
+          "open_window": "Opening a window",
+          "sleep": "Sleeping",
+          "wave": "Waving"
+        }
+      }
+    },
+    "switch": {
+      "scarf": {
+        "name": "Scarf"
+      },
+      "sunglasses": {
+        "name": "Sunglasses"
+      },
+      "umbrella": {
+        "name": "Umbrella"
+      }
+    },
+    "text": {
+      "message": {
+        "name": "Message"
+      }
+    }
+  },
+  "selector": {
+    "animation": {
+      "options": {
+        "alert": "Alert",
+        "check_watch": "Checking the time",
+        "happy": "Happy",
+        "ice_pack": "Holding an ice pack",
+        "idle": "Idle",
+        "open_window": "Opening a window",
+        "sleep": "Sleeping",
+        "wave": "Waving"
+      }
+    }
+  },
+  "services": {
+    "play_animation": {
+      "name": "Play animation",
+      "description": "Plays an animation, for example for a few seconds before returning to the previous one.",
+      "fields": {
+        "animation": {
+          "name": "Animation",
+          "description": "The animation to play."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to play it for, after which the pet goes back to its last animation without a time limit. 0 plays it until the next change. If left out, the pet's animation duration is used."
+        }
+      }
+    },
+    "say": {
+      "name": "Say",
+      "description": "Shows a message in the speech bubble.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "What to say. Anything beyond 255 characters is cut off. An empty message removes the bubble."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to show it for, after which the last message without a time limit returns. 0 shows it until the next change. If left out, the pet's message duration is used."
+        }
+      }
+    }
+  }
+}

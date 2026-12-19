@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kisállat örökbefogadása",
+        "description": "Egy gyöngybagoly fog beköltözni. Utána add hozzá a Companion Pet kártyát egy irányítópulthoz.",
+        "data": {
+          "name": "Név"
+        },
+        "data_description": {
+          "name": "Így fogják hívni a kisállatot. Az entitásainak neve is ezzel kezdődik."
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "animation_duration": {
+        "name": "Animáció időtartama"
+      },
+      "message_duration": {
+        "name": "Üzenet időtartama"
+      }
+    },
+    "select": {
+      "animation": {
+        "name": "Animáció",
+        "state": {
+          "alert": "Figyelmeztet",
+          "check_watch": "Az óráját mutogatja",
+          "happy": "Örül",
+          "ice_pack": "Jégakkut tart",
+          "idle": "Nézelődik",
+          "open_window": "Ablakot nyit",
+          "sleep": "Alszik",
+          "wave": "Integet"
+        }
+      }
+    },
+    "switch": {
+      "scarf": {
+        "name": "Sál"
+      },
+      "sunglasses": {
+        "name": "Napszemüveg"
+      },
+      "umbrella": {
+        "name": "Esernyő"
+      }
+    },
+    "text": {
+      "message": {
+        "name": "Üzenet"
+      }
+    }
+  },
+  "selector": {
+    "animation": {
+      "options": {
+        "alert": "Figyelmeztet",
+        "check_watch": "Az óráját mutogatja",
+        "happy": "Örül",
+        "ice_pack": "Jégakkut tart",
+        "idle": "Nézelődik",
+        "open_window": "Ablakot nyit",
+        "sleep": "Alszik",
+        "wave": "Integet"
+      }
+    }
+  },
+  "services": {
+    "play_animation": {
+      "name": "Animáció lejátszása",
+      "description": "Lejátszik egy animációt, például néhány másodpercig, majd visszatér az előzőhöz.",
+      "fields": {
+        "animation": {
+          "name": "Animáció",
+          "description": "A lejátszandó animáció."
+        },
+        "duration": {
+          "name": "Időtartam",
+          "description": "Ennyi másodpercig játssza le, utána visszatér az utolsó, időkorlát nélküli animációhoz. 0 esetén a következő változásig tart. Ha nincs megadva, a kisállat animáció-időtartama érvényes."
+        }
+      }
+    },
+    "say": {
+      "name": "Üzenet mondása",
+      "description": "Megjelenít egy üzenetet a szövegbuborékban.",
+      "fields": {
+        "message": {
+          "name": "Üzenet",
+          "description": "A mondandó. A 255 karakteren túli részt levágja. Üres üzenet esetén eltűnik a buborék."
+        },
+        "duration": {
+          "name": "Időtartam",
+          "description": "Ennyi másodpercig látszik, utána visszatér az utolsó, időkorlát nélküli üzenet. 0 esetén a következő változásig marad. Ha nincs megadva, a kisállat üzenet-időtartama érvényes."
+        }
+      }
+    }
+  }
+}

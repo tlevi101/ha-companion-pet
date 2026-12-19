@@ -1,0 +1,34 @@
+{
+  "entity": {
+    "number": {
+      "animation_duration": { "default": "mdi:timer-play-outline" },
+      "message_duration": { "default": "mdi:message-text-clock-outline" }
+    },
+    "select": {
+      "animation": {
+        "default": "mdi:owl",
+        "state": {
+          "alert": "mdi:exclamation-thick",
+          "check_watch": "mdi:watch",
+          "happy": "mdi:heart",
+          "ice_pack": "mdi:head-snowflake",
+          "open_window": "mdi:window-open-variant",
+          "sleep": "mdi:sleep",
+          "wave": "mdi:hand-wave"
+        }
+      }
+    },
+    "switch": {
+      "scarf": { "default": "mdi:scarf" },
+      "sunglasses": { "default": "mdi:sunglasses" },
+      "umbrella": { "default": "mdi:umbrella-closed", "state": { "on": "mdi:umbrella" } }
+    },
+    "text": {
+      "message": { "default": "mdi:message-text" }
+    }
+  },
+  "services": {
+    "play_animation": { "service": "mdi:animation-play" },
+    "say": { "service": "mdi:message-text" }
+  }
+}

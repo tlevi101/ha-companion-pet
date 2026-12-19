@@ -1,0 +1,266 @@
+# Companion Pet for Home Assistant
+
+A small pixel art barn owl that lives on your dashboard. It sleeps at night, waves when you walk in, holds an umbrella when rain is coming, and says whatever your automations tell it to.
+
+![The eight animations playing side by side](docs/animations.png)
+
+The owl knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
+
+- **Light.** Sprites are drawn on a 56×48 pixel canvas, a few times per second at most, and not at all while the card is off screen. No animation library, no build step, about 33 kB of plain JavaScript.
+- **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the owl, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
+- **In sync.** Timing happens in Home Assistant, so every screen shows the same thing.
+
+Requires Home Assistant 2026.11 or newer.
+
+<!-- ha-marketplace:exclude-start -->
+
+## Installation
+
+1. Go to **Settings** > **Marketplace**, choose **Add from link** and enter `https://github.com/tlevi101/ha-companion-pet`. This needs a GitHub account connected to the Marketplace.
+2. Install **Companion Pet**.
+
+To install by hand, copy `custom_components/companion_pet` into the `custom_components` folder of your configuration and restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Setup
+
+1. Go to **Settings** > **Devices & services** > **Add integration**, choose **Companion Pet** and give your owl a name. You can add more than one.
+2. Edit a dashboard and add the **Companion Pet** card. It is registered automatically, there is no resource to add.
+
+## Entities
+
+For a pet called *Owl*. Entity IDs depend on the name and on the language of your system.
+
+| Entity | What it does |
+| --- | --- |
+| `select.owl_animation` | What the owl is doing: `idle`, `sleep`, `wave`, `happy`, `ice_pack`, `check_watch`, `open_window` or `alert` |
+| `number.owl_animation_duration` | Seconds the next animation lasts. `0` means until it is changed |
+| `text.owl_message` | The text in the speech bubble. Empty means no bubble |
+| `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
+| `switch.owl_umbrella`, `switch.owl_scarf`, `switch.owl_sunglasses` | Accessories, which go with any animation and with each other |
+
+![The owl with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
+
+When something with a duration ends, the owl goes back to the last animation or message that had none. So it can wave for five seconds and then carry on sleeping.
+
+## Actions
+
+Automations usually want a duration just for one animation or message. These actions take it directly, so there is no need to change the number entities back and forth.
+
+```yaml
+action: companion_pet.say
+target:
+  entity_id: text.owl_message
+data:
+  message: Dinner is ready!
+  duration: 20
+```
+
+```yaml
+action: companion_pet.play_animation
+target:
+  entity_id: select.owl_animation
+data:
+  animation: happy
+  duration: 5
+```
+
+Both can target the device instead of the entity. Without `duration`, the number entity decides. Messages hold up to 255 characters, and `companion_pet.say` cuts off the rest. Up to about 120 read well on a phone.
+
+## Example automations
+
+Replace the entities with your own.
+
+### Say hello
+
+```yaml
+alias: "Owl: say hello"
+triggers:
+  - trigger: occupancy.detected
+    target:
+      entity_id: binary_sensor.kitchen_occupancy
+conditions:
+  - condition: time
+    after: "06:00:00"
+    before: "22:30:00"
+actions:
+  - action: companion_pet.play_animation
+    target:
+      entity_id: select.owl_animation
+    data:
+      animation: wave
+      duration: 5
+```
+
+### Mood
+
+Let one automation decide about everything that lasts, in order of importance. Separate automations would keep overwriting each other.
+
+```yaml
+alias: "Owl: mood"
+mode: restart
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time
+    at:
+      - "06:30:00"
+      - "22:30:00"
+  - trigger: state
+    entity_id: binary_sensor.migraine_risk
+  - trigger: numeric_state
+    entity_id: sensor.living_room_co2
+    above: 1200
+  - trigger: numeric_state
+    entity_id: sensor.living_room_co2
+    below: 1200
+actions:
+  - choose:
+      - conditions:
+          - condition: time
+            after: "22:30:00"
+            before: "06:30:00"
+        sequence:
+          - action: companion_pet.play_animation
+            target:
+              entity_id: select.owl_animation
+            data:
+              animation: sleep
+              duration: 0
+      - conditions:
+          - condition: numeric_state
+            entity_id: sensor.living_room_co2
+            above: 1200
+        sequence:
+          - action: companion_pet.play_animation
+            target:
+              entity_id: select.owl_animation
+            data:
+              animation: open_window
+              duration: 0
+      - conditions:
+          - condition: state
+            entity_id: binary_sensor.migraine_risk
+            state: "on"
+        sequence:
+          - action: companion_pet.play_animation
+            target:
+              entity_id: select.owl_animation
+            data:
+              animation: ice_pack
+              duration: 0
+    default:
+      - action: companion_pet.play_animation
+        target:
+          entity_id: select.owl_animation
+        data:
+          animation: idle
+          duration: 0
+```
+
+### Dress for the weather
+
+```yaml
+alias: "Owl: dress for the weather"
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time_pattern
+    minutes: 0
+actions:
+  - action: weather.get_forecasts
+    target:
+      entity_id: weather.home
+    data:
+      type: hourly
+    response_variable: response
+  - variables:
+      forecast: "{{ response['weather.home'].forecast[:12] }}"
+      wear:
+        umbrella: >
+          {{ forecast | selectattr('condition', 'in',
+             ['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy'])
+             | list | count > 0 }}
+        scarf: "{{ forecast | map(attribute='temperature') | min < 8 }}"
+        sunglasses: "{{ is_state('weather.home', 'sunny') }}"
+  - repeat:
+      for_each:
+        - umbrella
+        - scarf
+        - sunglasses
+      sequence:
+        - action: "switch.turn_{{ 'on' if wear[repeat.item] else 'off' }}"
+          target:
+            entity_id: "switch.owl_{{ repeat.item }}"
+```
+
+### Let AI do the talking
+
+Needs an [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity.
+
+```yaml
+alias: "Owl: hourly thought"
+triggers:
+  - trigger: time_pattern
+    minutes: 0
+conditions:
+  - condition: time
+    after: "06:30:00"
+    before: "22:30:00"
+actions:
+  - action: ai_task.generate_data
+    data:
+      task_name: Owl message
+      instructions: >
+        You are a friendly barn owl living on a wall tablet. Say one useful
+        or kind sentence of at most 120 characters, without quotes or emoji.
+        It is {{ now().strftime('%A %H:%M') }}. The weather is
+        {{ states('weather.home') }},
+        {{ state_attr('weather.home', 'temperature') }} degrees.
+    response_variable: thought
+  - action: companion_pet.say
+    target:
+      entity_id: text.owl_message
+    data:
+      message: "{{ thought.data }}"
+      duration: 0
+```
+
+## Card options
+
+Everything can be set in the visual editor.
+
+```yaml
+type: custom:companion-pet-card
+entity: select.owl_animation
+transparent: true
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/weather
+```
+
+| Option | Default | |
+| --- | --- | --- |
+| `entity` | the first pet | The animation entity of the pet |
+| `transparent` | `false` | Leave out the card background |
+| `tap_action` | pet the owl | Any [action](https://www.home-assistant.io/dashboards/actions/) |
+
+The colors of the speech bubble can be set in a theme with `companion-pet-bubble-background` and `companion-pet-bubble-color`.
+
+If the device asks for reduced motion, the card shows still images.
+
+## Development
+
+```sh
+npm test                                              # sprites and animations
+pip install -r requirements_test.txt && pytest        # integration
+node tools/render.mjs sheet sheet.png 6 wave scarf    # look at the frames
+npm run assets                                        # redraw icons and previews
+```
+
+The sprites are text, see [`barn-owl.js`](custom_components/companion_pet/www/barn-owl.js). Another character needs a file of the same shape and an entry in `CHARACTERS` in [`stage.js`](custom_components/companion_pet/www/stage.js).
+
+## License
+
+[MIT](LICENSE)
