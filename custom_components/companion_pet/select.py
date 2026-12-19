@@ -6,9 +6,12 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import ANIMATIONS, ATTR_ANIMATION, ATTR_CHARACTER
+from .const import ANIMATIONS, ATTR_ANIMATION, ATTR_CHARACTER, DEFAULT_ANIMATION
 from .entity import CompanionPetEntity
 from .pet import CompanionPetConfigEntry
+
+# Shown while idle instead of the owl in icons.json.
+IDLE_ICONS = {"husky": "mdi:dog"}
 
 
 async def async_setup_entry(
@@ -30,6 +33,13 @@ class AnimationSelect(CompanionPetEntity, SelectEntity):
     def current_option(self) -> str:
         """Return the animation being played."""
         return self.pet.animation
+
+    @property
+    def icon(self) -> str | None:
+        """Show what kind of pet it is, unless it is doing something."""
+        if self.pet.animation == DEFAULT_ANIMATION:
+            return IDLE_ICONS.get(self.pet.character)
+        return None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

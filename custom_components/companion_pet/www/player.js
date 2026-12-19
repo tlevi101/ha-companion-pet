@@ -27,7 +27,7 @@ export class Player {
     if (this._running) this._schedule();
   }
 
-  /** Move the beak for a while, on top of whatever is playing. */
+  /** Move the mouth for a while, on top of whatever is playing. */
   talk(ms) {
     if (!this._running) return;
     this._talkUntil = performance.now() + ms;

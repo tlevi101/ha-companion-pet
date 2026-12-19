@@ -3,11 +3,13 @@
     "step": {
       "user": {
         "title": "Adopt a pet",
-        "description": "A barn owl will move in. Afterwards, add the Companion Pet card to a dashboard.",
+        "description": "Afterwards, add the Companion Pet card to a dashboard.",
         "data": {
+          "character": "Kind",
           "name": "Name"
         },
         "data_description": {
+          "character": "It cannot be changed later, but you can have more than one pet.",
           "name": "What to call your pet. The names of its entities start with it."
         }
       }
@@ -65,6 +67,12 @@
         "open_window": "Opening a window",
         "sleep": "Sleeping",
         "wave": "Waving"
+      }
+    },
+    "character": {
+      "options": {
+        "barn_owl": "Barn owl",
+        "husky": "Husky"
       }
     }
   },

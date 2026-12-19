@@ -48,19 +48,38 @@ def state(hass: HomeAssistant, entity_id: str) -> str:
 
 
 async def test_config_flow(hass: HomeAssistant) -> None:
-    """Adopting a pet takes just a name, and works more than once."""
-    for name in ("Pearl", "Pearl"):
+    """Adopting works more than once, and an owl is suggested."""
+    for name, choice, character in (
+        ("Pearl", {}, "barn_owl"),
+        ("Pearl", {"character": "barn_owl"}, "barn_owl"),
+        ("Balto", {"character": "husky"}, "husky"),
+    ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}
         )
         assert result["type"] is FlowResultType.FORM
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"name": name}
+            result["flow_id"], {"name": name, **choice}
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
         assert result["title"] == name
-        assert result["data"] == {"character": "barn_owl"}
+        assert result["data"] == {"character": character}
     await hass.async_block_till_done()
+    assert hass.states.get("select.balto_animation").attributes["character"] == "husky"
+
+
+async def test_icon_shows_the_character(
+    hass: HomeAssistant, pet: MockConfigEntry
+) -> None:
+    """A husky is not shown as an owl, and activities keep their own icon."""
+    entry = MockConfigEntry(domain=DOMAIN, title="Balto", data={"character": "husky"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    husky = "select.balto_animation"
+    assert hass.states.get(husky).attributes["icon"] == "mdi:dog"
+    assert "icon" not in hass.states.get(ANIMATION).attributes
+    await act(hass, "select.select_option", husky, option="wave")
+    assert "icon" not in hass.states.get(husky).attributes
 
 
 async def test_initial_state(hass: HomeAssistant, pet: MockConfigEntry) -> None:
@@ -226,7 +245,8 @@ async def test_card_is_served(
 
 
 @pytest.mark.parametrize(
-    "name", ["alert", "idle+scarf+sunglasses+umbrella", "glow/alert+umbrella"]
+    "name",
+    ["alert", "idle+scarf+sunglasses+umbrella", "glow/alert+umbrella", "husky/wave"],
 )
 async def test_icons_are_served(
     hass: HomeAssistant,

@@ -3,11 +3,13 @@
     "step": {
       "user": {
         "title": "Kisállat örökbefogadása",
-        "description": "Egy gyöngybagoly fog beköltözni. Utána add hozzá a Companion Pet kártyát egy irányítópulthoz.",
+        "description": "Utána add hozzá a Companion Pet kártyát egy irányítópulthoz.",
         "data": {
+          "character": "Fajta",
           "name": "Név"
         },
         "data_description": {
+          "character": "Később nem módosítható, de több kisállatod is lehet.",
           "name": "Így fogják hívni a kisállatot. Az entitásainak neve is ezzel kezdődik."
         }
       }
@@ -65,6 +67,12 @@
         "open_window": "Ablakot nyit",
         "sleep": "Alszik",
         "wave": "Integet"
+      }
+    },
+    "character": {
+      "options": {
+        "barn_owl": "Gyöngybagoly",
+        "husky": "Husky"
       }
     }
   },

@@ -15,6 +15,9 @@ export const flip = ({ rows }) => sprite(rows.map((row) => [...row].reverse().jo
 export const mirrored = (halfRows) =>
   sprite(halfRows.map((row) => row + [...row].reverse().join("")));
 
+/** The same thing for both sides, drawn for the viewer's left. */
+export const pair = (rows) => [sprite(rows), flip(sprite(rows))];
+
 /** Paint a sprite into an RGBA buffer, clipped to its edges. */
 export const paint = (buffer, width, height, colors, { rows }, x, y) => {
   for (let row = 0; row < rows.length; row++) {

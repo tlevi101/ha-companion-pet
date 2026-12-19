@@ -1,4 +1,4 @@
-import { flip, palette, sprite } from "./sprite.js";
+import { pair, palette, sprite } from "./sprite.js";
 
 /**
  * Barn owl (Tyto alba, "gyöngybagoly"), sitting on its branch.
@@ -278,24 +278,48 @@ const wingReach = sprite([
   ".......kkkk...............",
 ]);
 
-// Drawn for the viewer's left side; the right eye is mirrored.
+const wingHold = sprite([
+  "...k.......",
+  "..klkk.....",
+  ".kllllk....",
+  "klwllbbk...",
+  "klsllbbk...",
+  "kllllbbbk..",
+  "kllllbbbk..",
+  "kllwbbbbbk.",
+  "kllsbbbbbk.",
+  "klllbbbbBsk",
+  "klllbbbbBBk",
+  ".klbwbbbBBk",
+  ".kBbsbbbBBk",
+  ".klBBbbBBBk",
+  ".kbbbbBBBBk",
+  "..kbbwbBBBk",
+  "..kBbdBBdBk",
+  "...kBdBBdBk",
+  "....kdSSdSk",
+  "....kdBBdBk",
+  ".....kkBdk.",
+  ".......kk..",
+]);
+
 const eyes = {
-  open: sprite([".ee", "ehe", "eee", "ee."]),
-  closed: sprite(["...", "...", "eee", "..."]),
-  happy: sprite(["...", ".e.", "e.e", "..."]),
-  wide: sprite(["eee", "ehe", "eee", "eee"]),
-  tired: sprite(["...", "eee", ".ee", "..."]),
-  hurt: sprite(["e..", ".ee", "e..", "..."]),
+  open: pair([".ee", "ehe", "eee", "ee."]),
+  closed: pair(["...", "...", "eee", "..."]),
+  happy: pair(["...", ".e.", "e.e", "..."]),
+  wide: pair(["eee", "ehe", "eee", "eee"]),
+  tired: pair(["...", "eee", ".ee", "..."]),
+  hurt: pair(["e..", ".ee", "e..", "..."]),
 };
 
 export default {
   colors,
   tail: { sprite: tail, x: 26, y: 54 },
   // What the pet sits on stays in place when it jumps.
-  perch: { sprite: perch, x: 8, y: 52 },
+  perch: { sprite: perch, x: 8, y: 52, ground: 60 },
   body: { sprite: body, x: 20, y: 28 },
   head: { sprite: head, x: 20, y: 12 },
-  beak: {
+  mouth: {
     x: 31,
     y: 23,
     closed: sprite(["ii", "pp", "pp", "pp", "PP"]),
@@ -303,27 +327,22 @@ export default {
   },
   blush: { sprite: sprite(["rrr"]), x: [23, 38], y: 27 },
   eyes: { sprites: eyes, x: [25, 36], y: 21 },
-  // Wings are drawn for the viewer's left side; the right one is mirrored.
-  // They sit behind the body, unless they are in front of everything.
-  wings: {
+  // Wings sit behind the body, unless they do something in front of it.
+  limbs: {
     down: { sprite: wingDown, x: 16, y: 29 },
     waveHigh: { sprite: wingWaveHigh, x: 7, y: 21 },
     waveLow: { sprite: wingWaveLow, x: 7, y: 32 },
-    head: { sprite: wingHead, x: 15, y: 15, front: true },
-    across: { sprite: wingAcross, x: 17, y: 37, front: true },
+    head: { sprite: wingHead, x: 15, y: 15, over: "head" },
+    across: { sprite: wingAcross, x: 17, y: 37, over: "head" },
     reach: { sprite: wingReach, x: 1, y: 35 },
+    hold: { sprite: wingHold, x: 18, y: 31, over: "body" },
   },
-  mirrorWing: ({ sprite: art, x, ...rest }) => ({
-    ...rest,
-    sprite: flip(art),
-    x: 64 - x - art.w,
-  }),
   // Where things are worn or held.
   anchors: {
     neck: [21, 32],
     glasses: [23, 20],
     forehead: [22, 7],
-    rightHand: [44, 44],
+    rightHand: [39, 49],
     wrist: [30, 39],
   },
 };

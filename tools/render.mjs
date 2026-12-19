@@ -1,7 +1,7 @@
 /**
  * Draws images from the sprites, without a browser or any dependency.
  *
- *   node tools/render.mjs sheet out.png [scale] [animation,...|all] [accessory,...]
+ *   node tools/render.mjs sheet out.png [scale] [animation,...|all] [accessory,...] [character]
  *       Every frame of the animations, to check while drawing.
  *   node tools/render.mjs assets
  *       The brand images, the notification icons and the previews in the README.
@@ -14,7 +14,7 @@ import {
   WIDTH,
   compose,
 } from "../custom_components/companion_pet/www/stage.js";
-import { ICONS, SIZE, drawIcon } from "./icons.mjs";
+import { FOLDERS, ICONS, SIZE, drawIcon } from "./icons.mjs";
 import { encode } from "./png.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -30,7 +30,7 @@ class Picture {
   /** Draw a frame, or the [x, y, width, height] part of it. */
   draw(scene, x, y, scale, [left, top, w, h] = [0, 0, WIDTH, HEIGHT]) {
     const buffer = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
-    compose(buffer, { character: "barn_owl", accessories: new Set(), ...scene });
+    compose(buffer, { accessories: new Set(), ...scene });
     for (let row = 0; row < h * scale; row++) {
       for (let col = 0; col < w * scale; col++) {
         const from =
@@ -53,7 +53,7 @@ const save = (path, frames) => {
   console.log(`${path}: ${width}x${height}, ${frames.length} frame(s)`);
 };
 
-const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "") => {
+const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "", character = "barn_owl") => {
   const names = only === "all" ? Object.keys(ANIMATIONS) : only.split(",");
   const accessories = new Set(worn.split(",").filter(Boolean));
   const [w, h] = [(WIDTH + 2) * scale, (HEIGHT + 2) * scale];
@@ -61,7 +61,7 @@ const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "") => {
   const picture = new Picture(columns * w, names.length * h, [62, 70, 84, 255]);
   names.forEach((name, row) =>
     ANIMATIONS[name].forEach((frame, col) =>
-      picture.draw({ frame, accessories, tick: col, rain: col }, col * w, row * h, scale),
+      picture.draw({ character, frame, accessories, tick: col, rain: col }, col * w, row * h, scale),
     ),
   );
   save(out, [{ picture }]);
@@ -86,9 +86,9 @@ const film = (path, scenes, { columns, scale, ms }) => {
     }
     last = current.join() + rain;
     const picture = new Picture(columns * WIDTH * scale, rows * HEIGHT * scale);
-    scenes.forEach(({ animation, worn = [] }, i) =>
+    scenes.forEach(({ animation, character, worn = [] }, i) =>
       picture.draw(
-        { frame: ANIMATIONS[animation][current[i]], accessories: new Set(worn), tick: current[i], rain },
+        { character, frame: ANIMATIONS[animation][current[i]], accessories: new Set(worn), tick: current[i], rain },
         (i % columns) * WIDTH * scale,
         Math.floor(i / columns) * HEIGHT * scale,
         scale,
@@ -106,31 +106,35 @@ const assets = () => {
     picture.draw({ frame }, 0, 0, scale, [16, 11, 32, 32]);
     save(new URL(`custom_components/companion_pet/brand/${name}.png`, ROOT).pathname, [{ picture }]);
   }
-  for (const [folder, glow] of [["icons/", false], ["icons/glow/", true]]) {
-    const target = new URL(`custom_components/companion_pet/www/${folder}`, ROOT);
+  for (const { folder, ...look } of FOLDERS) {
+    const target = new URL(`custom_components/companion_pet/www/icons/${folder}`, ROOT);
     mkdirSync(target, { recursive: true });
     for (const icon of ICONS) {
-      const data = encode(SIZE, SIZE, [{ pixels: drawIcon(icon, glow) }]);
+      const data = encode(SIZE, SIZE, [{ pixels: drawIcon(icon, look) }]);
       writeFileSync(new URL(`${icon.name}.png`, target), data);
     }
     console.log(`${target.pathname}: ${ICONS.length} icons`);
   }
-  film(
-    new URL("docs/animations.png", ROOT).pathname,
-    Object.keys(ANIMATIONS).map((animation) => ({ animation })),
-    { columns: 4, scale: 3, ms: 6000 },
-  );
+  for (const [name, character] of [["animations", "barn_owl"], ["husky", "husky"]]) {
+    film(
+      new URL(`docs/${name}.png`, ROOT).pathname,
+      Object.keys(ANIMATIONS).map((animation) => ({ animation, character })),
+      { columns: 4, scale: 3, ms: 6000 },
+    );
+  }
   film(
     new URL("docs/accessories.png", ROOT).pathname,
-    [["umbrella"], ["scarf"], ["sunglasses"], ["umbrella", "scarf", "sunglasses"]].map((worn, i) => ({
-      animation: ["idle", "wave", "happy", "sleep"][i],
-      worn,
-    })),
+    ["barn_owl", "husky"].flatMap((character) => [
+      { character, animation: "idle", worn: ["umbrella"] },
+      { character, animation: "wave", worn: ["scarf"] },
+      { character, animation: "happy", worn: ["sunglasses"] },
+      { character, animation: "sleep", worn: ["umbrella", "scarf", "sunglasses"] },
+    ]),
     { columns: 4, scale: 3, ms: 3600 },
   );
 };
 
 const [command, ...args] = process.argv.slice(2);
-if (command === "sheet") sheet(args[0], Number(args[1] ?? 4), args[2], args[3]);
+if (command === "sheet") sheet(args[0], Number(args[1] ?? 4), args[2], args[3], args[4]);
 else if (command === "assets") assets();
 else console.error("Usage: node tools/render.mjs sheet|assets");

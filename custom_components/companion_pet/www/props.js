@@ -6,6 +6,9 @@ export const colors = palette({
   k: "#3a2b3f", // outline
   r: "#e2504f", // red
   R: "#b5333f", // dark red
+  m: "#3f66b0", // blue
+  d: "#2b4a8b", // navy
+  D: "#1d3263", // navy in shade
   w: "#ffffff", // white
   c: "#dfe9f2", // white in shade
   y: "#ffd25e", // yellow
@@ -60,17 +63,17 @@ export default {
     "..sssss..",
   ]),
   umbrella: mirrored([
-    "...................k",
-    "..............kkkkkr",
-    "...........kkkrrrrrw",
-    ".........kkrrrrrrwww",
-    ".......kkrrrrrrwwwww",
-    "......krrrrrrrwwwwww",
-    ".....krrrrrrrwwwwwww",
-    "....krrrrrrrrwwwwwww",
-    "...krrrrrrrrwwwwwwww",
-    "...krRkkrrRkkwwwwckc",
-    "...kk...kkk..kkkk.kk",
+    "....................k",
+    "..........kkkkkkkkkkk",
+    ".......kkkdDmmmmDdddd",
+    ".....kkddDmmmmmDddddd",
+    "...kkdddDmmmmmDdddddd",
+    "..kddddDmmmmmmDdddddd",
+    ".kddddDmmmmmmmDdddddd",
+    "kdddddDmmmmmmDddddddd",
+    "kdkkddDmmkkmmDdddddkk",
+    "dk..kkmkk..kkDdkkkk..",
+    "k.....k......kk......",
   ]),
   raindrop: sprite(["a", "b", "b", "B"]),
   splash: sprite(["b..b", ".bb."]),

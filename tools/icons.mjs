@@ -1,9 +1,11 @@
 /**
- * The icons for phone notifications: every animation, with every combination
- * of accessories, as a still picture on a transparent background.
+ * The icons for phone notifications: every animation of every character, with
+ * every combination of accessories, as a still picture on a transparent
+ * background.
  */
 import {
   ANIMATIONS,
+  CHARACTERS,
   HEIGHT,
   WIDTH,
   compose,
@@ -30,6 +32,15 @@ const combinations = ACCESSORIES.reduce(
 export const ICONS = Object.keys(ANIMATIONS).flatMap((animation) =>
   combinations.map((worn) => ({ name: [animation, ...worn].join("+"), animation, worn })),
 );
+
+/** Where the icons go. The owl came first, so its addresses have no name in them. */
+export const FOLDERS = Object.keys(CHARACTERS).flatMap((character) => {
+  const folder = character === "barn_owl" ? "" : `${character}/`;
+  return [
+    { folder, character, glow: false },
+    { folder: `${folder}glow/`, character, glow: true },
+  ];
+});
 
 /** The square around everything that is drawn, as [left, top, side]. */
 const crop = (stage) => {
@@ -65,11 +76,11 @@ const blur = (mask) => {
   return from;
 };
 
-/** Draw an icon as RGBA pixels, optionally with a soft light behind the pet. */
-export const drawIcon = ({ animation, worn }, glow = false) => {
+/** Draw an icon as RGBA pixels, if asked with a soft light behind the pet. */
+export const drawIcon = ({ animation, worn }, { character, glow }) => {
   const stage = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
   compose(stage, {
-    character: "barn_owl",
+    character,
     frame: stillFrame(ANIMATIONS[animation]),
     accessories: new Set(worn),
     rain: 0,

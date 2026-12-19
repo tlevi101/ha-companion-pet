@@ -1,13 +1,15 @@
 # Companion Pet for Home Assistant
 
-A small pixel art barn owl that lives on your dashboard. It sleeps at night, waves when you walk in, holds an umbrella when rain is coming, and says whatever your automations tell it to.
+A small pixel art pet that lives on your dashboard: a barn owl or a husky. It sleeps at night, waves when you walk in, holds an umbrella when rain is coming, and says whatever your automations tell it to.
 
-![The eight animations playing side by side](docs/animations.png)
+![The eight animations of the barn owl, playing side by side](docs/animations.png)
 
-The owl knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
+![The same animations with the husky](docs/husky.png)
 
-- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 40 kB of plain JavaScript.
-- **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the owl, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
+The pet knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
+
+- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 52 kB of plain JavaScript.
+- **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the pet, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
 - **In sync.** Timing happens in Home Assistant, so every screen shows the same thing.
 
 Requires Home Assistant 2026.11 or newer.
@@ -25,7 +27,7 @@ To install by hand, copy `custom_components/companion_pet` into the `custom_comp
 
 ## Setup
 
-1. Go to **Settings** > **Devices & services** > **Add integration**, choose **Companion Pet** and give your owl a name. You can add more than one.
+1. Go to **Settings** > **Devices & services** > **Add integration**, choose **Companion Pet**, pick a barn owl or a husky and give it a name. You can add more than one.
 2. Edit a dashboard and add the **Companion Pet** card. It is registered automatically, there is no resource to add.
 
 ## Entities
@@ -40,7 +42,7 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 | `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
 | `switch.owl_umbrella`, `switch.owl_scarf`, `switch.owl_sunglasses` | Accessories, which go with any animation and with each other. While the umbrella is out, it rains |
 
-![The owl with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
+![The owl and the husky with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
 
 When something with a duration ends, the owl goes back to the last animation or message that had none. So it can wave for five seconds and then carry on sleeping.
 
@@ -239,7 +241,7 @@ data:
     icon_url: /companion_pet/icons/check_watch.png
 ```
 
-The address is `/companion_pet/icons/<animation>.png`. Add what the pet wears in this order, leaving out what it does not: `<animation>+scarf+sunglasses+umbrella.png`, for example `wave+umbrella.png`. In `/companion_pet/icons/glow/` the same pictures have a soft light around the pet. These addresses stay the same in every version.
+The address is `/companion_pet/icons/<animation>.png`. Add what the pet wears in this order, leaving out what it does not: `<animation>+scarf+sunglasses+umbrella.png`, for example `wave+umbrella.png`. In `/companion_pet/icons/glow/` the same pictures have a soft light around the pet. These show the barn owl; the husky is in `/companion_pet/icons/husky/` and `/companion_pet/icons/husky/glow/`. These addresses stay the same in every version.
 
 ## Card options
 
@@ -259,11 +261,11 @@ tap_action:
 | `entity` | the first pet | The animation entity of the pet |
 | `transparent` | `false` | Leave out the card background |
 | `motion` | `auto` | `auto` shows still images if the device asks for reduced motion, `always` moves regardless |
-| `tap_action` | pet the owl | Any [action](https://www.home-assistant.io/dashboards/actions/) |
+| `tap_action` | stroke the pet | Any [action](https://www.home-assistant.io/dashboards/actions/) |
 
 The colors of the speech bubble can be set in a theme with `companion-pet-bubble-background` and `companion-pet-bubble-color`.
 
-On a wall display you may want the rest of the interface calm but the owl alive. Turn on reduced motion (or remove animations) on the device and set `motion: always` on the card.
+On a wall display you may want the rest of the interface calm but the pet alive. Turn on reduced motion (or remove animations) on the device and set `motion: always` on the card.
 
 ## Development
 
@@ -274,7 +276,7 @@ node tools/render.mjs sheet sheet.png 6 wave scarf    # look at the frames
 npm run assets                                        # redraw all icons and previews
 ```
 
-The sprites are text, see [`barn-owl.js`](custom_components/companion_pet/www/barn-owl.js). Another character needs a file of the same shape and an entry in `CHARACTERS` in [`stage.js`](custom_components/companion_pet/www/stage.js).
+The sprites are text, see [`barn-owl.js`](custom_components/companion_pet/www/barn-owl.js). Another character needs a file of the same shape, an entry in `CHARACTERS` in [`stage.js`](custom_components/companion_pet/www/stage.js) and in `const.py`, and a name in the translations.
 
 ## License
 

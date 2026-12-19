@@ -3,10 +3,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 
-import { ICONS, SIZE, drawIcon } from "../../tools/icons.mjs";
+import { FOLDERS, ICONS, SIZE, drawIcon } from "../../tools/icons.mjs";
 import { scanlines } from "../../tools/png.mjs";
 
-const FOLDER = "custom_components/companion_pet/www/icons";
+const ROOT = "custom_components/companion_pet/www/icons/";
 
 /** Width, height and pixel data of a PNG written by tools/png.mjs. */
 const read = (path) => {
@@ -18,18 +18,25 @@ const read = (path) => {
   };
 };
 
-for (const [folder, glow] of [[FOLDER, false], [`${FOLDER}/glow`, true]]) {
-  test(`${folder} is up to date (npm run assets)`, () => {
-    const files = readdirSync(folder).filter((name) => name.endsWith(".png"));
+for (const { folder, ...look } of FOLDERS) {
+  test(`icons/${folder} is up to date (npm run assets)`, () => {
+    const files = readdirSync(ROOT + folder).filter((name) => name.endsWith(".png"));
     assert.deepEqual(files.sort(), ICONS.map(({ name }) => `${name}.png`).sort());
     for (const icon of ICONS) {
-      const { size, data } = read(`${folder}/${icon.name}.png`);
+      const { size, data } = read(`${ROOT}${folder}${icon.name}.png`);
       assert.deepEqual(size, [SIZE, SIZE], icon.name);
       // Compare pixels: the compressed bytes depend on the version of zlib.
-      assert.ok(data.equals(scanlines(drawIcon(icon, glow), SIZE)), `${icon.name} is outdated`);
+      assert.ok(data.equals(scanlines(drawIcon(icon, look), SIZE)), `${icon.name} is outdated`);
     }
   });
 }
+
+test("the addresses of the first icons stay as they were", () => {
+  assert.deepEqual(
+    FOLDERS.map(({ folder, character }) => [folder, character]),
+    [["", "barn_owl"], ["glow/", "barn_owl"], ["husky/", "husky"], ["husky/glow/", "husky"]],
+  );
+});
 
 test("accessories come in a fixed order in the file name", () => {
   const names = ICONS.map(({ name }) => name);
@@ -39,8 +46,8 @@ test("accessories come in a fixed order in the file name", () => {
 
 test("the background is transparent", () => {
   for (const icon of ICONS) {
-    for (const glow of [false, true]) {
-      const pixels = drawIcon(icon, glow);
+    for (const look of FOLDERS) {
+      const pixels = drawIcon(icon, look);
       assert.equal(pixels[3], 0, `${icon.name} has a background`);
     }
   }

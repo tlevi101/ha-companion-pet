@@ -6,6 +6,8 @@ DOMAIN: Final = "companion_pet"
 
 CONF_CHARACTER: Final = "character"
 DEFAULT_CHARACTER: Final = "barn_owl"
+# Keep in step with CHARACTERS in www/stage.js; tests/frontend checks it.
+CHARACTERS: Final = ["barn_owl", "husky"]
 
 ATTR_ANIMATION: Final = "animation"
 ATTR_CHARACTER: Final = "character"
