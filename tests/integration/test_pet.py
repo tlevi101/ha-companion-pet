@@ -15,12 +15,14 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceNotSupported
 from homeassistant.helpers import device_registry as dr
 from homeassistant.loader import async_get_integration
 
 ANIMATION = "select.pearl_animation"
 ANIMATION_DURATION = "number.pearl_animation_duration"
 MESSAGE = "text.pearl_message"
+PERSONALITY = "text.pearl_personality"
 MESSAGE_DURATION = "number.pearl_message_duration"
 UMBRELLA = "switch.pearl_umbrella"
 
@@ -188,6 +190,52 @@ async def test_long_message_is_shortened(
     await act(hass, "companion_pet.say", MESSAGE, message="árvíztűrő " * 40)
     assert len(state(hass, MESSAGE)) <= 255
     assert state(hass, MESSAGE).endswith("…")
+
+
+async def test_personality(hass: HomeAssistant, pet: MockConfigEntry) -> None:
+    """Every pet has its own, which survives a restart and is never spoken."""
+    other = MockConfigEntry(domain=DOMAIN, title="Balto", data={"character": "husky"})
+    other.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(other.entry_id)
+    assert state(hass, PERSONALITY) == ""
+
+    await act(hass, "text.set_value", PERSONALITY, value=" Wise and a bit sleepy. ")
+    await act(hass, "text.set_value", "text.balto_personality", value="Playful.")
+    assert await hass.config_entries.async_reload(pet.entry_id)
+    await hass.async_block_till_done()
+    assert state(hass, PERSONALITY) == "Wise and a bit sleepy."
+    assert state(hass, "text.balto_personality") == "Playful."
+    assert state(hass, MESSAGE) == ""
+
+    with pytest.raises(ServiceNotSupported):
+        await act(hass, "companion_pet.say", PERSONALITY, message="Hello")
+    await act(hass, "companion_pet.say", "all", message="Hello")
+    assert state(hass, MESSAGE) == state(hass, "text.balto_message") == "Hello"
+    assert state(hass, PERSONALITY) == "Wise and a bit sleepy."
+
+
+async def test_storage_from_before_personality(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """A pet from an older version is restored."""
+    hass_storage["companion_pet.old"] = {
+        "version": 1,
+        "key": "companion_pet.old",
+        "data": {
+            "animation": "sleep",
+            "message": "Hello",
+            "durations": {"animation": 0, "message": 0},
+            "accessories": ["scarf"],
+        },
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Pearl", data={"character": "barn_owl"}, entry_id="old"
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert state(hass, ANIMATION) == "sleep"
+    assert state(hass, MESSAGE) == "Hello"
+    assert state(hass, PERSONALITY) == ""
 
 
 async def test_invalid_animation(hass: HomeAssistant, pet: MockConfigEntry) -> None:

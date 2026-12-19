@@ -19,12 +19,13 @@
       }
     },
     "switch": {
-      "scarf": { "default": "mdi:scarf" },
+      "scarf": { "default": "mdi:snowman" },
       "sunglasses": { "default": "mdi:sunglasses" },
       "umbrella": { "default": "mdi:umbrella-closed", "state": { "on": "mdi:umbrella" } }
     },
     "text": {
-      "message": { "default": "mdi:message-text" }
+      "message": { "default": "mdi:message-text" },
+      "personality": { "default": "mdi:drama-masks" }
     }
   },
   "services": {

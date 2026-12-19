@@ -13,6 +13,7 @@ from .const import (
     ATTR_DURATION,
     ATTR_MESSAGE,
     DOMAIN,
+    FEATURE_SAY,
     MAX_DURATION,
     SERVICE_PLAY_ANIMATION,
     SERVICE_SAY,
@@ -45,4 +46,5 @@ def async_setup_services(hass: HomeAssistant) -> None:
             vol.Optional(ATTR_DURATION): DURATION,
         },
         func="async_say",
+        required_features=[FEATURE_SAY],
     )

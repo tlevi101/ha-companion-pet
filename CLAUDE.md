@@ -27,7 +27,9 @@ The pet knows nothing about the user's home. It is driven only by its own entiti
 
 ## Architecture
 
-**State lives on the server.** One config entry is one pet is one service device. `Pet` (`pet.py`, stored in `entry.runtime_data`) holds everything, and the select, text, number and switch entities are thin views that listen to it. `Slot` implements the timing: a value with a duration falls back to the last value that had none. Because the timers run here and not in the card, every screen changes at once. Timed values are not stored, so after a restart the pet is back at its lasting state.
+**State lives on the server.** One config entry is one pet is one service device. `Pet` (`pet.py`, stored in `entry.runtime_data`) holds everything, and the select, text, number and switch entities are thin views that listen to it. `Slot` implements the timing: a value with a duration falls back to the last value that had none. Because the timers run here and not in the card, every screen changes at once. Timed values are not stored, so after a restart the pet is back at its lasting state. Stored data from older versions lacks newer keys: read those with a default in `Pet.async_load`.
+
+A pet has two text entities. Only the message can be a target of `companion_pet.say` (`FEATURE_SAY`); the personality is just kept for the AI prompts in users' automations.
 
 **The integration serves the card itself**, without a dashboard resource. `__init__.py` serves `www/` at `/companion_pet/<manifest version>/` and registers the card with `add_extra_js_url`. The version in the path is the only cache busting, so **any change in `www/` needs a version bump in `manifest.json`** to reach browsers that already loaded the card.
 

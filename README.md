@@ -40,6 +40,7 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 | `number.owl_animation_duration` | Seconds the next animation lasts. `0` means until it is changed |
 | `text.owl_message` | The text in the speech bubble. Empty means no bubble |
 | `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
+| `text.owl_personality` | What the pet is like, in at most 255 characters. Nothing happens with it by itself: use it in the prompt when [AI writes the messages](#let-ai-do-the-talking) |
 | `switch.owl_umbrella`, `switch.owl_scarf`, `switch.owl_sunglasses` | Accessories, which go with any animation and with each other. While the umbrella is out, it rains |
 
 ![The owl and the husky with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
@@ -199,7 +200,7 @@ actions:
 
 ### Let AI do the talking
 
-Needs an [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity.
+Needs an [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity. Describe the pet in its personality, for example "A wise but sleepy barn owl who loves puns", and every automation that writes its messages can use the same description.
 
 ```yaml
 alias: "Owl: hourly thought"
@@ -215,8 +216,10 @@ actions:
     data:
       task_name: Owl message
       instructions: >
-        You are a friendly barn owl living on a wall tablet. Say one useful
-        or kind sentence of at most 120 characters, without quotes or emoji.
+        You are a pet living on a wall tablet. This is what you are like:
+        {{ states('text.owl_personality') }}
+        Stay in character and say one useful or kind sentence of at most
+        120 characters, without quotes or emoji.
         It is {{ now().strftime('%A %H:%M') }}. The weather is
         {{ states('weather.home') }},
         {{ state_attr('weather.home', 'temperature') }} degrees.

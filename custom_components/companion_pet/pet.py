@@ -13,6 +13,7 @@ from .const import (
     ANIMATIONS,
     ATTR_ANIMATION,
     ATTR_MESSAGE,
+    ATTR_PERSONALITY,
     CONF_CHARACTER,
     DEFAULT_ANIMATION,
     DEFAULT_CHARACTER,
@@ -79,6 +80,7 @@ class Pet:
     def __init__(self, hass: HomeAssistant, entry: CompanionPetConfigEntry) -> None:
         """Initialize the pet."""
         self.character: str = entry.data.get(CONF_CHARACTER, DEFAULT_CHARACTER)
+        self.personality = ""
         self.accessories: set[str] = set()
         self.durations: dict[str, int] = {ATTR_ANIMATION: 0, ATTR_MESSAGE: 0}
         self._listeners: set[Callable[[], None]] = set()
@@ -107,6 +109,8 @@ class Pet:
         self._message.value = self._message.lasting = data[ATTR_MESSAGE]
         self.durations.update(data["durations"])
         self.accessories = set(data["accessories"]) & set(ACCESSORIES)
+        # Pets from before 0.5.0 have none.
+        self.personality = data.get(ATTR_PERSONALITY, "")
 
     async def async_unload(self) -> None:
         """Stop the timers and write the last state."""
@@ -133,6 +137,12 @@ class Pet:
     def set_duration(self, key: str, duration: int) -> None:
         """Set how long what comes next is shown."""
         self.durations[key] = duration
+        self._changed()
+
+    @callback
+    def set_personality(self, personality: str) -> None:
+        """Describe the pet, for whoever writes its messages."""
+        self.personality = personality
         self._changed()
 
     @callback
@@ -163,6 +173,7 @@ class Pet:
         return {
             ATTR_ANIMATION: self._animation.lasting,
             ATTR_MESSAGE: self._message.lasting,
+            ATTR_PERSONALITY: self.personality,
             "durations": self.durations,
             "accessories": sorted(self.accessories),
         }

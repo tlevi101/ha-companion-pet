@@ -53,6 +53,9 @@
     "text": {
       "message": {
         "name": "Message"
+      },
+      "personality": {
+        "name": "Personality"
       }
     }
   },

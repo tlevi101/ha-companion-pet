@@ -53,6 +53,9 @@
     "text": {
       "message": {
         "name": "Üzenet"
+      },
+      "personality": {
+        "name": "Személyiség"
       }
     }
   },
