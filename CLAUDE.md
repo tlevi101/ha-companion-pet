@@ -16,7 +16,7 @@ pytest tests/integration/test_pet.py -k test_clearing_a_timed_message     # a si
 ruff check . && ruff format --check .
 
 node tools/render.mjs sheet sheet.png 6 wave,happy umbrella,scarf         # every frame as an image: look at it after drawing
-npm run assets                                                            # regenerate brand/ icons and docs/ previews from the sprites
+npm run assets                                                            # regenerate brand/ icons, www/icons/ and docs/ previews from the sprites
 ```
 
 `requirements_test.txt` pins the Home Assistant version the tests run on, through `pytest-homeassistant-custom-component`. It can be older than the minimum in `hacs.json`. CI also runs hassfest and the HACS validation.
@@ -31,6 +31,8 @@ The pet knows nothing about the user's home. It is driven only by its own entiti
 
 **The integration serves the card itself**, without a dashboard resource. `__init__.py` serves `www/` at `/companion_pet/<manifest version>/` and registers the card with `add_extra_js_url`. The version in the path is the only cache busting, so **any change in `www/` needs a version bump in `manifest.json`** to reach browsers that already loaded the card.
 
+**Notification icons** are prerendered PNGs in `www/icons/` (and `www/icons/glow/`), drawn by `tools/icons.mjs` with the real `compose()`. They are served at `/companion_pet/icons/`, without a version, because users' automations contain that URL: never change the path or the file names. The integration only provides the pictures; sending notifications is left to automations. After changing anything that is drawn, run `npm run assets`, or the frontend tests fail.
+
 **The card finds entities by translation key.** It is configured with the `animation` select, then looks up the others on the same device by `translation_key`. Entity IDs are localized and can be renamed, so never rely on them; renaming a translation key breaks the card.
 
 **Rendering**, from the bottom up in `www/`:
@@ -44,8 +46,8 @@ The card has to stay light enough for an old wall tablet. `hass` changes with ev
 
 ## Changes that span several files
 
-- **Animation:** `ANIMATIONS` in `const.py` and in `stage.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json` and both translations.
-- **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `icons.json` and both translations.
+- **Animation:** `ANIMATIONS` in `const.py` and in `stage.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json` and both translations, then `npm run assets`.
+- **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `tools/icons.mjs` (doubles the number of icons), `icons.json` and both translations.
 - **Card option:** `getConfigForm()` and `TEXTS` (`en` and `hu`) in the card, plus the options table in the README.
 - **Character:** a file shaped like `barn-owl.js` and an entry in `CHARACTERS` in `stage.js`.
 - **Stage size:** positions in `stage.js` and the character file are absolute stage pixels, and `mirrorWing` has the stage width written into it.

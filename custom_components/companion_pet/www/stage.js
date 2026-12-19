@@ -128,6 +128,9 @@ export const ANIMATIONS = {
   alert,
 };
 
+/** The frame that shows what an animation is about when nothing moves. */
+export const stillFrame = (frames) => frames.find((frame) => frame.still) ?? frames[0];
+
 /** Where it rains: [x, the y it starts from], with a second drop further down. */
 const RAIN = [
   [1, 0], [4, 41], [7, 18], [10, 62], [13, 30], [16, 8], [20, 50], [25, 24], [31, 66],

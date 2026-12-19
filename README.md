@@ -227,6 +227,20 @@ actions:
       duration: 0
 ```
 
+## Notification icons
+
+The pet can also appear in phone notifications. The integration serves a small transparent picture of every animation, which the Home Assistant app shows next to the text:
+
+```yaml
+action: notify.mobile_app_my_phone
+data:
+  message: The bus leaves in five minutes
+  data:
+    icon_url: /companion_pet/icons/check_watch.png
+```
+
+The address is `/companion_pet/icons/<animation>.png`. Add what the pet wears in this order, leaving out what it does not: `<animation>+scarf+sunglasses+umbrella.png`, for example `wave+umbrella.png`. In `/companion_pet/icons/glow/` the same pictures have a soft light around the pet. These addresses stay the same in every version.
+
 ## Card options
 
 Everything can be set in the visual editor.
@@ -257,7 +271,7 @@ On a wall display you may want the rest of the interface calm but the owl alive.
 npm test                                              # sprites and animations
 pip install -r requirements_test.txt && pytest        # integration
 node tools/render.mjs sheet sheet.png 6 wave scarf    # look at the frames
-npm run assets                                        # redraw icons and previews
+npm run assets                                        # redraw all icons and previews
 ```
 
 The sprites are text, see [`barn-owl.js`](custom_components/companion_pet/www/barn-owl.js). Another character needs a file of the same shape and an entry in `CHARACTERS` in [`stage.js`](custom_components/companion_pet/www/stage.js).

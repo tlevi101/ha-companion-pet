@@ -225,6 +225,22 @@ async def test_card_is_served(
     assert url not in hass.data[DATA_EXTRA_MODULE_URL].urls
 
 
+@pytest.mark.parametrize(
+    "name", ["alert", "idle+scarf+sunglasses+umbrella", "glow/alert+umbrella"]
+)
+async def test_icons_are_served(
+    hass: HomeAssistant,
+    pet: MockConfigEntry,
+    hass_client_no_auth: Any,
+    name: str,
+) -> None:
+    """Automations rely on these URLs, whatever the version."""
+    client = await hass_client_no_auth()
+    response = await client.get(f"/companion_pet/icons/{name}.png")
+    assert response.status == 200
+    assert response.headers["Content-Type"] == "image/png"
+
+
 async def test_remove_deletes_storage(
     hass: HomeAssistant, pet: MockConfigEntry, hass_storage: dict[str, Any]
 ) -> None:

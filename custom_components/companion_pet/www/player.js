@@ -1,4 +1,4 @@
-import { ANIMATIONS, HEIGHT, WIDTH, compose } from "./stage.js";
+import { ANIMATIONS, HEIGHT, WIDTH, compose, stillFrame } from "./stage.js";
 
 const TALK_INTERVAL = 160;
 const RAIN_INTERVAL = 120;
@@ -47,7 +47,7 @@ export class Player {
     this._running = false;
     this._talkUntil = 0;
     clearTimeout(this._timer);
-    this._frame = Math.max(0, this._frames.findIndex((frame) => frame.still));
+    this._frame = this._frames.indexOf(stillFrame(this._frames));
     this._draw();
   }
 
@@ -89,9 +89,7 @@ export class Player {
     const now = performance.now();
     compose(this._image.data, {
       ...this._scene,
-      frame: this._running
-        ? this._frames[this._frame]
-        : (this._frames.find((frame) => frame.still) ?? this._frames[0]),
+      frame: this._running ? this._frames[this._frame] : stillFrame(this._frames),
       talking: now < this._talkUntil ? Math.floor(now / TALK_INTERVAL) % 2 === 0 : undefined,
       tick: this._frame,
       rain: this._running ? Math.floor(now / RAIN_INTERVAL) : 0,

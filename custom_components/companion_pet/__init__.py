@@ -30,14 +30,17 @@ async def _async_static_url(hass: HomeAssistant) -> str:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the card and register the actions."""
+    """Serve the card and the notification icons, and register the actions."""
+    www = Path(__file__).parent / "www"
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
-                await _async_static_url(hass),
-                str(Path(__file__).parent / "www"),
-                cache_headers=False,
-            )
+                await _async_static_url(hass), str(www), cache_headers=False
+            ),
+            # Automations contain this URL, so it must never change.
+            StaticPathConfig(
+                f"/{DOMAIN}/icons", str(www / "icons"), cache_headers=False
+            ),
         ]
     )
     async_setup_services(hass)

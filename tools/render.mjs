@@ -4,10 +4,9 @@
  *   node tools/render.mjs sheet out.png [scale] [animation,...|all] [accessory,...]
  *       Every frame of the animations, to check while drawing.
  *   node tools/render.mjs assets
- *       The brand images and the previews in the README.
+ *       The brand images, the notification icons and the previews in the README.
  */
-import { writeFileSync } from "node:fs";
-import { crc32, deflateSync } from "node:zlib";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 import {
   ANIMATIONS,
@@ -15,6 +14,8 @@ import {
   WIDTH,
   compose,
 } from "../custom_components/companion_pet/www/stage.js";
+import { ICONS, SIZE, drawIcon } from "./icons.mjs";
+import { encode } from "./png.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 
@@ -41,50 +42,15 @@ class Picture {
     }
     return this;
   }
-
-  compressed() {
-    const stride = this.width * 4;
-    const raw = Buffer.alloc(this.height * (stride + 1));
-    for (let y = 0; y < this.height; y++) {
-      this.pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-    }
-    return deflateSync(raw, { level: 9 });
-  }
 }
-
-const uint = (...values) => {
-  const out = Buffer.alloc(values.length * 4);
-  values.forEach((value, i) => out.writeUInt32BE(value, i * 4));
-  return out;
-};
-const chunk = (type, ...data) => {
-  const body = Buffer.concat([Buffer.from(type), ...data]);
-  return Buffer.concat([uint(body.length - 4), body, uint(crc32(body))]);
-};
 
 /** Write a PNG, animated if there is more than one frame. */
 const save = (path, frames) => {
   const [{ picture }] = frames;
-  const chunks = [
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", uint(picture.width, picture.height), Buffer.from([8, 6, 0, 0, 0])),
-  ];
-  if (frames.length > 1) chunks.push(chunk("acTL", uint(frames.length, 0)));
-  let sequence = 0;
-  frames.forEach(({ picture: frame, ms }, i) => {
-    if (frames.length > 1) {
-      const delay = Buffer.alloc(6);
-      delay.writeUInt16BE(ms, 0);
-      delay.writeUInt16BE(1000, 2);
-      chunks.push(chunk("fcTL", uint(sequence++, frame.width, frame.height, 0, 0), delay));
-    }
-    chunks.push(
-      i ? chunk("fdAT", uint(sequence++), frame.compressed()) : chunk("IDAT", frame.compressed()),
-    );
-  });
-  chunks.push(chunk("IEND"));
-  writeFileSync(path, Buffer.concat(chunks));
-  console.log(`${path}: ${picture.width}x${picture.height}, ${frames.length} frame(s)`);
+  const { width, height } = picture;
+  const data = encode(width, height, frames.map(({ picture: { pixels }, ms }) => ({ pixels, ms })));
+  writeFileSync(path, data);
+  console.log(`${path}: ${width}x${height}, ${frames.length} frame(s)`);
 };
 
 const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "") => {
@@ -139,6 +105,15 @@ const assets = () => {
     const picture = new Picture(32 * scale, 32 * scale);
     picture.draw({ frame }, 0, 0, scale, [16, 11, 32, 32]);
     save(new URL(`custom_components/companion_pet/brand/${name}.png`, ROOT).pathname, [{ picture }]);
+  }
+  for (const [folder, glow] of [["icons/", false], ["icons/glow/", true]]) {
+    const target = new URL(`custom_components/companion_pet/www/${folder}`, ROOT);
+    mkdirSync(target, { recursive: true });
+    for (const icon of ICONS) {
+      const data = encode(SIZE, SIZE, [{ pixels: drawIcon(icon, glow) }]);
+      writeFileSync(new URL(`${icon.name}.png`, target), data);
+    }
+    console.log(`${target.pathname}: ${ICONS.length} icons`);
   }
   film(
     new URL("docs/animations.png", ROOT).pathname,
