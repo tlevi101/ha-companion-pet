@@ -1,6 +1,7 @@
 {
   "domain": "companion_pet",
   "name": "Companion Pet",
+  "categories": ["helpers"],
   "codeowners": ["@tlevi101"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],

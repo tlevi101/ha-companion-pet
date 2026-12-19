@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/frontend/",
+    "test": "node --test tests/frontend/*.test.js",
     "assets": "node tools/render.mjs assets"
   }
 }
