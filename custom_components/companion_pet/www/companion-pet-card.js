@@ -3,6 +3,7 @@ import { ANIMATIONS, HEIGHT, WIDTH } from "./stage.js";
 
 const PLATFORM = "companion_pet";
 const ACCESSORIES = ["umbrella", "scarf", "sunglasses"];
+const MOTIONS = ["auto", "always"];
 
 // Sizes in CSS pixels.
 const PADDING = 8;
@@ -23,6 +24,10 @@ const TEXTS = {
     entity: "Pet",
     entity_helper: "The animation entity of the pet. Its other entities are found through the device.",
     transparent: "Without card background",
+    motion: "Motion",
+    motion_helper: "Always suits a display on the wall, where the rest of the device should stay calm.",
+    motion_auto: "Still if the device asks for reduced motion",
+    motion_always: "Always",
     tap_action: "Tap action",
     tap_action_helper: "By default the pet enjoys being petted.",
     missing: "I can't find my home:",
@@ -31,6 +36,10 @@ const TEXTS = {
     entity: "Kisállat",
     entity_helper: "A kisállat animáció entitása. A többi entitását az eszközön keresztül találja meg.",
     transparent: "Kártyaháttér nélkül",
+    motion: "Mozgás",
+    motion_helper: "A „Mindig” falra szerelt kijelzőhöz jó, ahol az eszköz többi része maradjon nyugodt.",
+    motion_auto: "Áll, ha az eszköz csökkentett mozgást kér",
+    motion_always: "Mindig",
     tap_action: "Koppintás művelete",
     tap_action_helper: "Alapértelmezetten örül a simogatásnak.",
     missing: "Nem találom az otthonom:",
@@ -158,8 +167,8 @@ template.innerHTML = `
     @keyframes pop {
       from { transform: scale(0.6); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .bubble { animation: none; }
+    .still .bubble {
+      animation: none;
     }
   </style>
   <ha-card>
@@ -191,6 +200,16 @@ class CompanionPetCard extends HTMLElement {
           selector: { entity: { filter: { integration: PLATFORM, domain: "select" } } },
         },
         { name: "transparent", selector: { boolean: {} } },
+        {
+          name: "motion",
+          default: "auto",
+          selector: {
+            select: {
+              mode: "dropdown",
+              options: MOTIONS.map((value) => ({ value, label: translate(`motion_${value}`) })),
+            },
+          },
+        },
         { name: "tap_action", selector: { ui_action: {} } },
       ],
       computeLabel: ({ name }) => translate(name),
@@ -224,8 +243,12 @@ class CompanionPetCard extends HTMLElement {
     if (config.entity !== undefined && typeof config.entity !== "string") {
       throw new Error("entity must be the animation entity of a pet");
     }
+    if (config.motion !== undefined && !MOTIONS.includes(config.motion)) {
+      throw new Error(`motion must be one of: ${MOTIONS.join(", ")}`);
+    }
     this._config = config;
     this._registry = undefined;
+    this._playOrPause();
     this._card.classList.toggle("transparent", Boolean(config.transparent));
     if (this._hass) this._update();
     this._resize();
@@ -276,8 +299,14 @@ class CompanionPetCard extends HTMLElement {
     }
   }
 
+  /** Whether the device asks for reduced motion and the card follows that. */
+  get _still() {
+    return this._config?.motion !== "always" && this._reducedMotion.matches;
+  }
+
   _playOrPause() {
-    if (this._onScreen && !document.hidden && !this._reducedMotion.matches) {
+    this._scene.classList.toggle("still", this._still);
+    if (this._onScreen && !document.hidden && !this._still) {
       this._player.start();
     } else {
       this._player.stop();
@@ -347,7 +376,7 @@ class CompanionPetCard extends HTMLElement {
     }
     // Step aside for the bubble instead of jumping.
     const moved = from - this._canvas.offsetLeft;
-    if (moved && this._onScreen && !this._reducedMotion.matches) {
+    if (moved && this._onScreen && !this._still) {
       this._canvas.animate(
         [{ transform: `translateX(${moved}px)` }, { transform: "none" }],
         { duration: 300, easing: "steps(6)" },

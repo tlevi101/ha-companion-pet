@@ -244,11 +244,12 @@ tap_action:
 | --- | --- | --- |
 | `entity` | the first pet | The animation entity of the pet |
 | `transparent` | `false` | Leave out the card background |
+| `motion` | `auto` | `auto` shows still images if the device asks for reduced motion, `always` moves regardless |
 | `tap_action` | pet the owl | Any [action](https://www.home-assistant.io/dashboards/actions/) |
 
 The colors of the speech bubble can be set in a theme with `companion-pet-bubble-background` and `companion-pet-bubble-color`.
 
-If the device asks for reduced motion, the card shows still images.
+On a wall display you may want the rest of the interface calm but the owl alive. Turn on reduced motion (or remove animations) on the device and set `motion: always` on the card.
 
 ## Development
 
