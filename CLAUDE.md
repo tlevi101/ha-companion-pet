@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Companion Pet is a Home Assistant custom integration (2026.11+) that brings its own Lovelace card: a pixel art barn owl. It is plain Python and plain JavaScript modules, with no build step and no runtime dependencies.
+
+## Commands
+
+```sh
+npm test                                                                  # sprites and animations (Node 22 in CI)
+node --test --test-name-pattern="rains" tests/frontend/sprites.test.js    # a single frontend test
+
+pip install -r requirements_test.txt                                      # needs Python 3.14
+pytest                                                                    # integration
+pytest tests/integration/test_pet.py -k test_clearing_a_timed_message     # a single integration test
+ruff check . && ruff format --check .
+
+node tools/render.mjs sheet sheet.png 6 wave,happy umbrella,scarf         # every frame as an image: look at it after drawing
+npm run assets                                                            # regenerate brand/ icons and docs/ previews from the sprites
+```
+
+`requirements_test.txt` pins the Home Assistant version the tests run on, through `pytest-homeassistant-custom-component`. It can be older than the minimum in `hacs.json`. CI also runs hassfest and the HACS validation.
+
+## Design rule
+
+The pet knows nothing about the user's home. It is driven only by its own entities, and automations set those. Do not read other sensors or assume a certain dashboard in the integration or the card.
+
+## Architecture
+
+**State lives on the server.** One config entry is one pet is one service device. `Pet` (`pet.py`, stored in `entry.runtime_data`) holds everything, and the select, text, number and switch entities are thin views that listen to it. `Slot` implements the timing: a value with a duration falls back to the last value that had none. Because the timers run here and not in the card, every screen changes at once. Timed values are not stored, so after a restart the pet is back at its lasting state.
+
+**The integration serves the card itself**, without a dashboard resource. `__init__.py` serves `www/` at `/companion_pet/<manifest version>/` and registers the card with `add_extra_js_url`. The version in the path is the only cache busting, so **any change in `www/` needs a version bump in `manifest.json`** to reach browsers that already loaded the card.
+
+**The card finds entities by translation key.** It is configured with the `animation` select, then looks up the others on the same device by `translation_key`. Entity IDs are localized and can be renamed, so never rely on them; renaming a translation key breaks the card.
+
+**Rendering**, from the bottom up in `www/`:
+- `sprite.js`: sprites are rows of text, one palette character per pixel, `.` for transparent.
+- `barn-owl.js` is a character (body parts, wing poses, expressions, anchors for what it wears), `props.js` has the accessories and effects that all characters share.
+- `stage.js`: `ANIMATIONS` describes each frame as its difference from standing still. `compose()` paints a frame into an RGBA buffer without touching the DOM, which is why the tests and `tools/render.mjs` can use it in Node.
+- `player.js`: one `setTimeout` per frame. Talking and rain shorten the wait, and nothing is scheduled while stopped.
+- `companion-pet-card.js`: layout, speech bubble, editor and the decision to play or pause (off screen, hidden tab, reduced motion unless `motion: always`). It scales the canvas to whole device pixels.
+
+The card has to stay light enough for an old wall tablet. `hass` changes with every state in the house, so `_update()` returns early unless one of the pet's own entities changed.
+
+## Changes that span several files
+
+- **Animation:** `ANIMATIONS` in `const.py` and in `stage.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json` and both translations.
+- **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `icons.json` and both translations.
+- **Card option:** `getConfigForm()` and `TEXTS` (`en` and `hu`) in the card, plus the options table in the README.
+- **Character:** a file shaped like `barn-owl.js` and an entry in `CHARACTERS` in `stage.js`.
+- **Stage size:** positions in `stage.js` and the character file are absolute stage pixels, and `mirrorWing` has the stage width written into it.
+
+Translations are `translations/en.json` and `hu.json`; there is no `strings.json`.
