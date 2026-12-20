@@ -2,13 +2,13 @@
 
 A small pixel art pet that lives on your dashboard: a barn owl or a husky. It sleeps at night, waves when you walk in, holds an umbrella when rain is coming, and says whatever your automations tell it to.
 
-![The eight animations of the barn owl, playing side by side](docs/animations.png)
+![All animations of the barn owl, playing side by side](docs/animations.png)
 
 ![The same animations with the husky](docs/husky.png)
 
 The pet knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
 
-- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 52 kB of plain JavaScript.
+- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 75 kB of plain JavaScript.
 - **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the pet, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
 - **In sync.** Timing happens in Home Assistant, so every screen shows the same thing.
 
@@ -36,7 +36,7 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 
 | Entity | What it does |
 | --- | --- |
-| `select.owl_animation` | What the owl is doing: `idle`, `sleep`, `wave`, `happy`, `ice_pack`, `check_watch`, `open_window` or `alert` |
+| `select.owl_animation` | What the owl is doing, see [Animations](#animations) |
 | `number.owl_animation_duration` | Seconds the next animation lasts. `0` means until it is changed |
 | `text.owl_message` | The text in the speech bubble. Empty means no bubble |
 | `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
@@ -46,6 +46,34 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 ![The owl and the husky with an umbrella, a scarf, sunglasses, and all three](docs/accessories.png)
 
 When something with a duration ends, the owl goes back to the last animation or message that had none. So it can wave for five seconds and then carry on sleeping.
+
+## Animations
+
+In the order of the pictures above. What they are for is only an idea: the pet does whatever your automations set.
+
+| Animation | What the pet does | When, for example |
+| --- | --- | --- |
+| `idle` | Looks around and blinks | Nothing is going on |
+| `sleep` | Sleeps, the husky curled up | Night |
+| `wave` | Waves | Someone walks in |
+| `happy` | Jumps for joy | You stroke it, or something went well |
+| `love` | Holds up a beating heart | Someone you love gets home |
+| `celebrate` | Wears a party hat and brings a cake | Birthdays |
+| `thinking` | Ponders, with a thought bubble | An [AI task](#let-ai-do-the-talking) is running |
+| `coffee` | Sips from a hot mug | Morning |
+| `check_watch` | Taps its watch | Time to leave |
+| `shopping` | Carries a bag of groceries | You leave home and the shopping list is not empty |
+| `travel` | Waves goodbye with a suitcase | There is a trip in the calendar |
+| `hot` | Pants and fans itself in the sun | A heat wave, or a warm room |
+| `cold` | Shivers in the snow | Frost, or a cold room |
+| `thunderstorm` | Covers its ears or curls up while lightning strikes | A storm in the forecast |
+| `full_moon` | Hoots or howls at the moon | The [Moon](https://www.home-assistant.io/integrations/moon/) integration says `full_moon` |
+| `open_window` | Opens a window | High CO₂ |
+| `ice_pack` | Cools its aching head | Migraine weather |
+| `vacuum` | Rides a robot vacuum | Yours is cleaning |
+| `low_battery` | Nods off under an empty battery | Your phone or a sensor runs low |
+| `repair` | Puts on a hard hat and takes a wrench | An update is available, or a device is offline |
+| `alert` | Is startled | Something needs attention right away |
 
 ## Actions
 
@@ -212,6 +240,12 @@ conditions:
     after: "06:30:00"
     before: "22:30:00"
 actions:
+  - action: companion_pet.play_animation
+    target:
+      entity_id: select.owl_animation
+    data:
+      animation: thinking
+      duration: 60
   - action: ai_task.generate_data
     data:
       task_name: Owl message
@@ -230,7 +264,15 @@ actions:
     data:
       message: "{{ thought.data }}"
       duration: 0
+  - action: companion_pet.play_animation
+    target:
+      entity_id: select.owl_animation
+    data:
+      animation: happy
+      duration: 4
 ```
+
+The owl thinks until the answer is there, for at most a minute, is happy about it for a few seconds, and then goes back to what it was doing.
 
 ## Notification icons
 

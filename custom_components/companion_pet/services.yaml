@@ -15,9 +15,22 @@ play_animation:
             - sleep
             - wave
             - happy
-            - ice_pack
+            - love
+            - celebrate
+            - thinking
+            - coffee
             - check_watch
+            - shopping
+            - travel
+            - hot
+            - cold
+            - thunderstorm
+            - full_moon
             - open_window
+            - ice_pack
+            - vacuum
+            - low_battery
+            - repair
             - alert
     duration:
       example: 5

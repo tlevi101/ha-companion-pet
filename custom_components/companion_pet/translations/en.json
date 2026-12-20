@@ -29,12 +29,25 @@
         "name": "Animation",
         "state": {
           "alert": "Alert",
+          "celebrate": "Celebrating",
           "check_watch": "Checking the time",
+          "coffee": "Drinking coffee",
+          "cold": "Too cold",
+          "full_moon": "Singing to the full moon",
           "happy": "Happy",
+          "hot": "Too hot",
           "ice_pack": "Holding an ice pack",
           "idle": "Idle",
+          "love": "Sending love",
+          "low_battery": "Out of battery",
           "open_window": "Opening a window",
+          "repair": "Repairing",
+          "shopping": "Shopping",
           "sleep": "Sleeping",
+          "thinking": "Thinking",
+          "thunderstorm": "Scared of the storm",
+          "travel": "Off on a trip",
+          "vacuum": "Vacuuming",
           "wave": "Waving"
         }
       }
@@ -63,12 +76,25 @@
     "animation": {
       "options": {
         "alert": "Alert",
+        "celebrate": "Celebrating",
         "check_watch": "Checking the time",
+        "coffee": "Drinking coffee",
+        "cold": "Too cold",
+        "full_moon": "Singing to the full moon",
         "happy": "Happy",
+        "hot": "Too hot",
         "ice_pack": "Holding an ice pack",
         "idle": "Idle",
+        "love": "Sending love",
+        "low_battery": "Out of battery",
         "open_window": "Opening a window",
+        "repair": "Repairing",
+        "shopping": "Shopping",
         "sleep": "Sleeping",
+        "thinking": "Thinking",
+        "thunderstorm": "Scared of the storm",
+        "travel": "Off on a trip",
+        "vacuum": "Vacuuming",
         "wave": "Waving"
       }
     },

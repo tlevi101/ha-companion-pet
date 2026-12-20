@@ -39,8 +39,8 @@ A pet has two text entities. Only the message can be a target of `companion_pet.
 
 **Rendering**, from the bottom up in `www/`:
 - `sprite.js`: sprites are rows of text, one palette character per pixel, `.` for transparent.
-- `barn-owl.js` and `husky.js` are characters of the same shape (body parts, poses of the limbs, expressions, anchors for what it wears). Animations only name poses and expressions, so every character must have all of them. `bowed` and `tail.wags` are optional extras. `props.js` has the accessories and effects that all characters share.
-- `stage.js`: `ANIMATIONS` describes each frame as its difference from standing still. `compose()` paints a frame into an RGBA buffer without touching the DOM, which is why the tests and `tools/render.mjs` can use it in Node.
+- `barn-owl.js` and `husky.js` are characters of the same shape (body parts, poses of the limbs, expressions, anchors for what it wears). Animations only name poses, expressions and anchors, so every character must have all of them. `bowed`, `lying`, `tail.wags` and `tail.hangs` are optional extras: a character without `lying` plays the same frames sitting, with the limbs they name. `props.js` has the accessories and effects that all characters share.
+- `stage.js`: `ANIMATIONS` describes each frame as its difference from standing still; the comment above them lists what a frame can have. `compose()` paints a frame into an RGBA buffer without touching the DOM, which is why the tests and `tools/render.mjs` can use it in Node.
 - `player.js`: one `setTimeout` per frame. Talking and rain shorten the wait, and nothing is scheduled while stopped.
 - `companion-pet-card.js`: layout, speech bubble, editor and the decision to play or pause (off screen, hidden tab, reduced motion unless `motion: always`). It scales the canvas to whole device pixels.
 
@@ -48,8 +48,8 @@ The card has to stay light enough for an old wall tablet. `hass` changes with ev
 
 ## Changes that span several files
 
-- **Animation:** `ANIMATIONS` in `const.py` and in `stage.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json` and both translations, then `npm run assets`.
-- **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `tools/icons.mjs` (doubles the number of icons), `icons.json` and both translations.
+- **Animation:** `ANIMATIONS` in `const.py` and in `stage.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json`, both translations (two lists each) and the table in the README, then `npm run assets`.
+- **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `tools/icons.mjs` (doubles the number of icons, now 672), `icons.json` and both translations.
 - **Card option:** `getConfigForm()` and `TEXTS` (`en` and `hu`) in the card, plus the options table in the README.
 - **Character:** a file shaped like `barn-owl.js`, `CHARACTERS` in `stage.js` and in `const.py` (compared by a test), `IDLE_ICONS` in `select.py`, `selector.character` in both translations, then `npm run assets`.
 - **Stage size:** positions in `stage.js` and the character files are absolute stage pixels.

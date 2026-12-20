@@ -61,6 +61,8 @@ test("every character has the poses and expressions the animations use", () => {
         assert.ok(frame.ms >= 100, `${name} has a frame shorter than 100 ms`);
         for (const pose of [frame.left, frame.right]) assert.ok(!pose || pet.limbs[pose], pose);
         assert.ok(!frame.eyes || pet.eyes.sprites[frame.eyes], frame.eyes);
+        assert.ok(!frame.mouth || pet.mouth[frame.mouth], frame.mouth);
+        assert.ok(!frame.carry || pet.anchors[frame.left], `${name} has no hand to carry with`);
       }
     }
   }
@@ -74,6 +76,18 @@ test("every animation moves, with any accessory", () => {
           render({ character, frame, accessories: new Set(worn) }),
         );
         assert.ok(new Set(images).size > 1, `${character}: ${name} does not move in ${worn}`);
+      }
+    }
+  }
+});
+
+test("a pet that lies down keeps its whole face on the stage", () => {
+  for (const pet of Object.values(CHARACTERS).filter(({ lying }) => lying)) {
+    for (const [name, frames] of Object.entries(ANIMATIONS)) {
+      for (const { head: [dx, dy] = [0, 0], sway = 0 } of frames.filter(({ lie }) => lie)) {
+        const left = pet.lying.x + pet.lying.across + dx + sway - 3; // 3 for the umbrella
+        const bottom = pet.lying.y + pet.lying.down + dy + pet.lying.sprite.h;
+        assert.ok(left >= 0 && bottom <= HEIGHT, `${name} cuts off the head`);
       }
     }
   }

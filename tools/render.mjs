@@ -68,8 +68,7 @@ const sheet = (out = "sheet.png", scale = 4, only = "all", worn = "", character 
 };
 
 /** A grid of scenes playing side by side for a while. */
-const film = (path, scenes, { columns, scale, ms }) => {
-  const step = 60;
+const film = (path, scenes, { columns, scale, ms, step = 60 }) => {
   const rows = Math.ceil(scenes.length / columns);
   const frames = [];
   let last;
@@ -119,7 +118,7 @@ const assets = () => {
     film(
       new URL(`docs/${name}.png`, ROOT).pathname,
       Object.keys(ANIMATIONS).map((animation) => ({ animation, character })),
-      { columns: 4, scale: 3, ms: 6000 },
+      { columns: 7, scale: 2, ms: 7000, step: 100 },
     );
   }
   film(

@@ -9,11 +9,24 @@
         "default": "mdi:owl",
         "state": {
           "alert": "mdi:exclamation-thick",
+          "celebrate": "mdi:party-popper",
           "check_watch": "mdi:watch",
+          "coffee": "mdi:coffee",
+          "cold": "mdi:snowflake-thermometer",
+          "full_moon": "mdi:moon-full",
           "happy": "mdi:heart",
+          "hot": "mdi:thermometer-high",
           "ice_pack": "mdi:head-snowflake",
+          "love": "mdi:hand-heart",
+          "low_battery": "mdi:battery-alert",
           "open_window": "mdi:window-open-variant",
+          "repair": "mdi:wrench",
+          "shopping": "mdi:basket",
           "sleep": "mdi:sleep",
+          "thinking": "mdi:thought-bubble",
+          "thunderstorm": "mdi:weather-lightning",
+          "travel": "mdi:bag-suitcase",
+          "vacuum": "mdi:robot-vacuum",
           "wave": "mdi:hand-wave"
         }
       }

@@ -303,6 +303,46 @@ const wingHold = sprite([
   ".......kk..",
 ]);
 
+const wingGrip = sprite([
+  "......kk.....",
+  ".....kllk....",
+  "....klllbk...",
+  "...klwllbbk..",
+  "..kllslbbbk..",
+  "..klllbbbbk..",
+  ".kllllbbbbk..",
+  ".klllbbwbbk..",
+  "klllbbbsbbk..",
+  "klllbbbbbBk..",
+  "kllwbbbbbBBk.",
+  "kllsbbbbBBBk.",
+  "kllbbbbbBBBBk",
+  ".klbbwbbBBdBk",
+  ".kBbbsbBBdBBk",
+  "..kBbbbBdSSdk",
+  "...kBBBdBBkk.",
+  "....kkBBkk...",
+  "......kk.....",
+]);
+
+const wingChin = sprite([
+  "........kkk...",
+  ".......kdBBk..",
+  ".......kBdBBk.",
+  "......kBBdBSk.",
+  "......kBBBdBk.",
+  ".kk..kbBBwBk..",
+  "kllk.kbbBsBk..",
+  "kllbkbbbBBk...",
+  "klwbbbbbBBk...",
+  "klsbbbbbbk....",
+  "kllbbbwbbk....",
+  ".kllbbsbk.....",
+  ".kllbbbbk.....",
+  "..kllbbk......",
+  "...kkkk.......",
+]);
+
 const eyes = {
   open: pair([".ee", "ehe", "eee", "ee."]),
   closed: pair(["...", "...", "eee", "..."]),
@@ -310,20 +350,22 @@ const eyes = {
   wide: pair(["eee", "ehe", "eee", "eee"]),
   tired: pair(["...", "eee", ".ee", "..."]),
   hurt: pair(["e..", ".ee", "e..", "..."]),
+  howl: pair(["eee", "ehe", "eee", "eee"]),
 };
 
 export default {
   colors,
-  tail: { sprite: tail, x: 26, y: 54 },
+  tail: { sprite: tail, x: 26, y: 54, hangs: true },
   // What the pet sits on stays in place when it jumps.
   perch: { sprite: perch, x: 8, y: 52, ground: 60 },
   body: { sprite: body, x: 20, y: 28 },
   head: { sprite: head, x: 20, y: 12 },
   mouth: {
-    x: 31,
+    x: 30,
     y: 23,
-    closed: sprite(["ii", "pp", "pp", "pp", "PP"]),
-    open: sprite(["ii", "pp", "pp", "ee", "ee", "PP"]),
+    closed: sprite([".ii.", ".pp.", ".pp.", ".pp.", ".PP."]),
+    open: sprite([".ii.", ".pp.", ".pp.", ".ee.", ".ee.", ".PP."]),
+    howl: sprite([".ii.", ".pp.", "peep", "eeee", "peep", ".PP."]),
   },
   blush: { sprite: sprite(["rrr"]), x: [23, 38], y: 27 },
   eyes: { sprites: eyes, x: [25, 36], y: 21 },
@@ -336,6 +378,9 @@ export default {
     across: { sprite: wingAcross, x: 17, y: 37, over: "head" },
     reach: { sprite: wingReach, x: 1, y: 35 },
     hold: { sprite: wingHold, x: 18, y: 31, over: "body" },
+    grip: { sprite: wingGrip, x: 13, y: 31, over: "body" },
+    lift: { sprite: sprite(wingGrip.rows.slice(5)), x: 13, y: 31, over: "head" },
+    chin: { sprite: wingChin, x: 17, y: 33, over: "head" },
   },
   // Where things are worn or held.
   anchors: {
@@ -344,5 +389,8 @@ export default {
     forehead: [22, 7],
     rightHand: [39, 49],
     wrist: [30, 39],
+    hat: [32, 16], // the middle of its brim
+    waveHigh: [11, 26], // the hand in that pose
+    waveLow: [10, 42],
   },
 };

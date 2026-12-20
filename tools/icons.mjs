@@ -15,12 +15,13 @@ import {
 export const SIZE = 144;
 
 const ACCESSORIES = ["scarf", "sunglasses", "umbrella"]; // the order in the file name
-const CROP_ROWS = 60; // the branch does not count when looking for the pet
+const CROP_ROWS = 60; // the branch does not count when looking for the pet, unless the pet is down there
 const MARGIN = 2;
 
 const GLOW = [255, 250, 240];
 const GLOW_RADIUS = 4;
 const GLOW_ALPHA = 190;
+const GLOW_STEP = 8; // of opacity, too small to see but halves the files
 const GLOW_FADE = 10; // towards the edges, where it would be cut off
 
 const combinations = ACCESSORIES.reduce(
@@ -43,9 +44,9 @@ export const FOLDERS = Object.keys(CHARACTERS).flatMap((character) => {
 });
 
 /** The square around everything that is drawn, as [left, top, side]. */
-const crop = (stage) => {
+const crop = (stage, rows) => {
   let [left, top, right, bottom] = [WIDTH, HEIGHT, 0, 0];
-  for (let y = 0; y < CROP_ROWS; y++) {
+  for (let y = 0; y < rows; y++) {
     for (let x = 0; x < WIDTH; x++) {
       if (!stage[(y * WIDTH + x) * 4 + 3]) continue;
       left = Math.min(left, x);
@@ -79,13 +80,15 @@ const blur = (mask) => {
 /** Draw an icon as RGBA pixels, if asked with a soft light behind the pet. */
 export const drawIcon = ({ animation, worn }, { character, glow }) => {
   const stage = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
+  const frame = stillFrame(ANIMATIONS[animation]);
   compose(stage, {
     character,
-    frame: stillFrame(ANIMATIONS[animation]),
+    frame,
     accessories: new Set(worn),
     rain: 0,
   });
-  const [left, top, side] = crop(stage);
+  const low = frame.ride || (frame.lie && CHARACTERS[character].lying);
+  const [left, top, side] = crop(stage, low ? HEIGHT : CROP_ROWS);
   const pixels = Buffer.alloc(SIZE * SIZE * 4);
   const mask = new Float64Array(SIZE * SIZE);
   for (let i = 0; i < mask.length; i++) {
@@ -102,7 +105,8 @@ export const drawIcon = ({ animation, worn }, { character, glow }) => {
     const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
     const edge = Math.min(x, y, SIZE - 1 - x, SIZE - 1 - y);
     const alpha = Math.min(1, light * 1.7) * Math.min(1, edge / GLOW_FADE) * GLOW_ALPHA;
-    if (!mask[i] && alpha >= 1) pixels.set([...GLOW, Math.round(alpha)], i * 4);
+    const opacity = Math.round(alpha / GLOW_STEP) * GLOW_STEP;
+    if (!mask[i] && opacity) pixels.set([...GLOW, opacity], i * 4);
   });
   return pixels;
 };

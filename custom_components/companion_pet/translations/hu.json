@@ -29,12 +29,25 @@
         "name": "Animáció",
         "state": {
           "alert": "Figyelmeztet",
+          "celebrate": "Ünnepel",
           "check_watch": "Az óráját mutogatja",
+          "coffee": "Kávézik",
+          "cold": "Fázik",
+          "full_moon": "Holdat néz",
           "happy": "Örül",
+          "hot": "Melege van",
           "ice_pack": "Jégakkut tart",
           "idle": "Nézelődik",
+          "love": "Szeretetet küld",
+          "low_battery": "Lemerült",
           "open_window": "Ablakot nyit",
+          "repair": "Szerel",
+          "shopping": "Bevásárol",
           "sleep": "Alszik",
+          "thinking": "Gondolkodik",
+          "thunderstorm": "Fél a vihartól",
+          "travel": "Utazni készül",
+          "vacuum": "Porszívózik",
           "wave": "Integet"
         }
       }
@@ -63,12 +76,25 @@
     "animation": {
       "options": {
         "alert": "Figyelmeztet",
+        "celebrate": "Ünnepel",
         "check_watch": "Az óráját mutogatja",
+        "coffee": "Kávézik",
+        "cold": "Fázik",
+        "full_moon": "Holdat néz",
         "happy": "Örül",
+        "hot": "Melege van",
         "ice_pack": "Jégakkut tart",
         "idle": "Nézelődik",
+        "love": "Szeretetet küld",
+        "low_battery": "Lemerült",
         "open_window": "Ablakot nyit",
+        "repair": "Szerel",
+        "shopping": "Bevásárol",
         "sleep": "Alszik",
+        "thinking": "Gondolkodik",
+        "thunderstorm": "Fél a vihartól",
+        "travel": "Utazni készül",
+        "vacuum": "Porszívózik",
         "wave": "Integet"
       }
     },

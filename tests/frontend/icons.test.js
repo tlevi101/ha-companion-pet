@@ -3,18 +3,24 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 
+import { ANIMATIONS } from "../../custom_components/companion_pet/www/stage.js";
 import { FOLDERS, ICONS, SIZE, drawIcon } from "../../tools/icons.mjs";
-import { scanlines } from "../../tools/png.mjs";
+import { index } from "../../tools/png.mjs";
 
 const ROOT = "custom_components/companion_pet/www/icons/";
 
-/** Width, height and pixel data of a PNG written by tools/png.mjs. */
+/** Width, height and contents of a PNG written by tools/png.mjs. */
 const read = (path) => {
   const file = readFileSync(path);
-  const at = file.indexOf("IDAT");
+  const chunk = (name) => {
+    const at = file.indexOf(name);
+    return file.subarray(at + 4, at + 4 + file.readUInt32BE(at - 4));
+  };
   return {
     size: [file.readUInt32BE(16), file.readUInt32BE(20)],
-    data: inflateSync(file.subarray(at + 4, at + 4 + file.readUInt32BE(at - 4))),
+    palette: chunk("PLTE"),
+    opacity: chunk("tRNS"),
+    rows: inflateSync(chunk("IDAT")),
   };
 };
 
@@ -23,10 +29,13 @@ for (const { folder, ...look } of FOLDERS) {
     const files = readdirSync(ROOT + folder).filter((name) => name.endsWith(".png"));
     assert.deepEqual(files.sort(), ICONS.map(({ name }) => `${name}.png`).sort());
     for (const icon of ICONS) {
-      const { size, data } = read(`${ROOT}${folder}${icon.name}.png`);
+      const { size, ...data } = read(`${ROOT}${folder}${icon.name}.png`);
+      const { palette, opacity, rows } = index([drawIcon(icon, look)], SIZE);
       assert.deepEqual(size, [SIZE, SIZE], icon.name);
       // Compare pixels: the compressed bytes depend on the version of zlib.
-      assert.ok(data.equals(scanlines(drawIcon(icon, look), SIZE)), `${icon.name} is outdated`);
+      const same =
+        data.palette.equals(palette) && data.opacity.equals(opacity) && data.rows.equals(rows[0]);
+      assert.ok(same, `${icon.name} is outdated`);
     }
   });
 }
@@ -40,7 +49,7 @@ test("the addresses of the first icons stay as they were", () => {
 
 test("accessories come in a fixed order in the file name", () => {
   const names = ICONS.map(({ name }) => name);
-  assert.equal(new Set(names).size, 64);
+  assert.equal(new Set(names).size, 8 * Object.keys(ANIMATIONS).length);
   assert.ok(names.includes("idle") && names.includes("idle+scarf+sunglasses+umbrella"));
 });
 

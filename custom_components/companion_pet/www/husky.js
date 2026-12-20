@@ -169,6 +169,40 @@ const bowed = sprite([
   "..............ll.llllllllll.ll..............",
 ]);
 
+const lying = sprite([
+  ".............................kkkkkkkkk................",
+  "..........................kkkaaaaaaaaakkk.............",
+  "........................kkaaaaaaaaaaaaaaakk...........",
+  "...............kkkkkkkkkaaaaaaaaaaaaaaaabbbkk.........",
+  "............kkkaaaaaaaaaaaaaaaaaaaaaaaabbbbbbk........",
+  "..........kkaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbk.......",
+  ".........kaaaaaaaaaaaaaaabbaaaBBBaBBBbBBBbbbbbbk......",
+  "........kaaaaaaaaaaaaaabbbBBBaaBaabBbbbBbbBBBbbbk.....",
+  ".......kaaaaaaaaaaaaaabBBbbBbaaabbbbbbbkbbbBbbBbbk....",
+  "......kaaaaaaaaaaaaabbbBbbbbbbbbbbbkkkkakkkkbbbbbbk...",
+  ".....kaaaaaaaaaaaabbbbbbbbbbbbbbbkkaaaaaaaaakkbbbbk...",
+  ".....kaaaaaaaaaaabbbbbbbbbbbbbbbkaaaaaaaaabbbbkbbBk...",
+  "....kaaaaaaaaaabbbbbbbbbbbbbbbbkaaaaaaaabbbbbbbkBBBk..",
+  "....kaaaaaaaaabbbbbbbbbbbbbbbbkaaaaaaaabbbbbbbbbkBBk..",
+  "....kaaaaaaabbbbbbbbbbbbbbbbbkaaaaaaabbbbbbbbbbbkkkk..",
+  "....kaaaaabbbbbbbbbbbbbbbbbbBkaaaaaabbbbbbbbbbbkbbbk..",
+  "....kaaaabbbbbbbbbbbbbbbbbbBkaaaaabbbbbbbbbbbbkBbbbBk.",
+  "....kaabbbbbbbbbbbbbbbbbbBBBkaaabbbbbbbbbbbbbbkbbbbBk.",
+  "....kabbbbbbbbbbbbbbbbbBBBBBkaabbbbbbbbbbbbbBkBbbbBbk.",
+  "....kbbbbbbbbbbbbbbbbbBBBBBBkbbbbbbbbbbbbbkkkkbbbbBbk.",
+  ".....kbbbbbbbbbbbbbbBBBBBBBBkbkkkkkkkkkkkkbbbBbbbBbbk.",
+  ".....kbbbbbbbbbbbbbBBBBBBBlllkbBbbbBbbbbBbbbBbbbbBbbk.",
+  "....lllllbbbbbbbbBlllllBllWWWbBbbbbBbbbBbbbbBbbbBbbbbk",
+  "..llwwwwwllbbbbBllwwwwwllWWWWWWWbbBbbbbBbbbBbbbbBbbbBk",
+  ".lwwwwwwwwwlbbBlwwwwwwwwwlWWWWWWWWWWbbBbbbbBbbbBbbbbBk",
+  "lwwwwwwwwwwwlBlwwwwwwwwwwwlWWWWWWWWWWWWWWWBbbbbBbbbBk.",
+  "lwwwwwwwwwwwlBlwwwwwwwwwwwlWWWWWWWWWWWWWWWWWbbBbbbbk..",
+  ".lwwlwwlwwwlkkklwwlwwlwwwlWWWWWWWWWWWWWWWWWWWbBbbbk...",
+  "..lclcclccl....klclcclccl.llcccccccccccccccccBkkkk....",
+  "...lllllll.......lllllll....llcccccccccccccllk........",
+  "..............................lllllllllllll...........",
+]);
+
 const pawDown = sprite([
   "...cccccc..",
   "..cwwwwccc.",
@@ -284,6 +318,25 @@ const pawReach = sprite([
   "........................lcc...",
 ]);
 
+const pawChin = sprite([
+  "...BBBBBB...",
+  "..BwwwwwwB..",
+  ".BwwwwwwwwB.",
+  ".BwwwwwwwwB.",
+  ".BwwwwwwwwB.",
+  ".BcwwwwwwcB.",
+  "..BcwwwwcB..",
+  "..BwwwwwcB..",
+  ".kaawwwcB...",
+  ".kaabwwcB...",
+  "kaaabbwcB...",
+  "kaaabbbB....",
+  "kaabbbbk....",
+  "kaabbbk.....",
+  ".kbbbk......",
+  "..kkk.......",
+]);
+
 /** Both eyes catch the light on the same side. */
 const same = (rows) => [sprite(rows), sprite(rows)];
 
@@ -294,6 +347,7 @@ const eyes = {
   wide: same([".eee.", "euuwe", "eupue", "euuue", ".eee."]),
   tired: same([".....", "eeeee", "eupue", ".eee."]),
   hurt: pair(["ee...", "..ee.", "ee...", "....."]),
+  howl: pair([".....", "e...e", ".eee.", "....."]),
 };
 
 export default {
@@ -304,17 +358,34 @@ export default {
   head: { sprite: head, x: 16, y: 12 },
   // With a headache it hangs its head, ears down, instead of holding it.
   bowed: { sprite: bowed, x: 10, y: 16, down: 3, face: 1 },
+  // Curled up in the snow, with its head on its paws.
+  lying: {
+    sprite: bowed,
+    x: 10,
+    y: 16,
+    across: -7,
+    down: 24,
+    face: 1,
+    body: { sprite: lying, x: 11, y: 37 },
+    neck: [14, 63],
+    umbrella: [33, 57], // planted in the snow
+    effects: 17, // how much lower they are
+  },
   mouth: {
     x: 28,
     y: 31,
     closed: sprite([".eeeeee.", "..ewee..", "...ee...", "...ee...", "e..ee..e", ".ee..ee."]),
     open: sprite([".eeeeee.", "..ewee..", "...ee...", "e..ee..e", ".eettee.", "..ette..", "...TT..."]),
+    howl: sprite([".eeeeee.", "..ewee..", "...ee...", "..eeee..", "..eTTe..", "..eTTe..", "...ee..."]),
   },
   blush: { sprite: sprite(["rrr"]), x: [23, 38], y: 33 },
   eyes: { sprites: eyes, x: [23, 36], y: 27 },
   limbs: {
     down: { sprite: pawDown, x: 21, y: 49, over: "body" },
     hold: { sprite: pawHold, x: 15, y: 42, over: "body" },
+    grip: { sprite: pawHold, x: 15, y: 42, over: "body" },
+    lift: { sprite: pawHold, x: 15, y: 37, over: "head" },
+    chin: { sprite: pawChin, x: 16, y: 33, over: "head" },
     waveHigh: { sprite: pawWaveHigh, x: 8, y: 32, over: "body" },
     waveLow: { sprite: pawWaveLow, x: 7, y: 40, over: "body" },
     across: { sprite: pawAcross, x: 19, y: 42, over: "body" },
@@ -327,5 +398,8 @@ export default {
     forehead: [24, 10],
     rightHand: [40, 49],
     wrist: [27, 45],
+    hat: [32, 19],
+    waveHigh: [13, 37],
+    waveLow: [11, 45],
   },
 };

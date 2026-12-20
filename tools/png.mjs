@@ -11,25 +11,45 @@ const chunk = (type, ...data) => {
   return Buffer.concat([uint(body.length - 4), body, uint(crc32(body))]);
 };
 
-/** The pixels as PNG stores them: every row starts with its filter, here none. */
-export const scanlines = (pixels, width) => {
-  const stride = width * 4;
-  const rows = pixels.length / stride;
-  const raw = Buffer.alloc(rows * (stride + 1));
-  for (let y = 0; y < rows; y++) pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-  return raw;
+/**
+ * RGBA frames as PNG stores them: a palette of at most 256 colors, their
+ * opacity, and for each frame the rows of indexes, every row starting with its
+ * filter, here none.
+ */
+export const index = (frames, width) => {
+  const colors = new Map();
+  const rows = frames.map((pixels) => {
+    const height = pixels.length / 4 / width;
+    const out = Buffer.alloc(height * (width + 1));
+    for (let i = 0; i < width * height; i++) {
+      const color = pixels.readUInt32BE(i * 4);
+      if (!colors.has(color)) colors.set(color, colors.size);
+      out[i + Math.floor(i / width) + 1] = colors.get(color);
+    }
+    return out;
+  });
+  if (colors.size > 256) throw new Error(`${colors.size} colors do not fit in a palette`);
+  const list = uint(...colors.keys());
+  return {
+    palette: Buffer.from(list.filter((_, i) => i % 4 !== 3)),
+    opacity: Buffer.from(list.filter((_, i) => i % 4 === 3)),
+    rows,
+  };
 };
 
 /** Encode RGBA frames [{pixels, ms}] as a PNG, animated if there is more than one. */
 export const encode = (width, height, frames) => {
+  const { palette, opacity, rows } = index(frames.map(({ pixels }) => pixels), width);
   const chunks = [
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", uint(width, height), Buffer.from([8, 6, 0, 0, 0])),
+    chunk("IHDR", uint(width, height), Buffer.from([8, 3, 0, 0, 0])),
+    chunk("PLTE", palette),
+    chunk("tRNS", opacity),
   ];
   if (frames.length > 1) chunks.push(chunk("acTL", uint(frames.length, 0)));
   let sequence = 0;
-  frames.forEach(({ pixels, ms }, i) => {
-    const data = deflateSync(scanlines(pixels, width), { level: 9 });
+  frames.forEach(({ ms }, i) => {
+    const data = deflateSync(rows[i], { level: 9 });
     if (frames.length > 1) {
       const delay = Buffer.alloc(6);
       delay.writeUInt16BE(ms, 0);
