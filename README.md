@@ -2,13 +2,13 @@
 
 A small pixel art pet that lives on your dashboard: a barn owl or a husky. It sleeps at night, waves when you walk in, holds an umbrella when rain is coming, and says whatever your automations tell it to.
 
-![All animations of the barn owl, playing side by side](docs/animations.png)
+![Animations of the barn owl, playing side by side](docs/animations.png)
 
 ![The same animations with the husky](docs/husky.png)
 
 The pet knows nothing about your home. It comes with its own entities, your automations set them, and the card draws the result. That way it works with any sensor you have.
 
-- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 75 kB of plain JavaScript.
+- **Light.** Sprites are drawn on a 64×70 pixel canvas, a few times per second (about ten while it rains), and not at all while the card is off screen. No animation library, no build step, about 115 kB of plain JavaScript.
 - **Any screen size.** The card scales in whole pixels and puts the speech bubble beside or above the pet, depending on the space. Works in sections, masonry and panel views, on phones and wall tablets.
 - **In sync.** Timing happens in Home Assistant, so every screen shows the same thing.
 
@@ -49,7 +49,7 @@ When something with a duration ends, the owl goes back to the last animation or 
 
 ## Animations
 
-In the order of the pictures above. What they are for is only an idea: the pet does whatever your automations set.
+In the order of the pictures at the top. What they are for is only an idea: the pet does whatever your automations set.
 
 | Animation | What the pet does | When, for example |
 | --- | --- | --- |
@@ -74,6 +74,31 @@ In the order of the pictures above. What they are for is only an idea: the pet d
 | `low_battery` | Nods off under an empty battery | Your phone or a sensor runs low |
 | `repair` | Puts on a hard hat and takes a wrench | An update is available, or a device is offline |
 | `alert` | Is startled | Something needs attention right away |
+
+The rest is the daily life of the pet. Nothing has to happen for these: play one now and then, in any order you like. Both pets are in the last two, whichever of them plays it.
+
+![The daily life of the barn owl](docs/routine.png)
+
+![The daily life of the husky](docs/husky-routine.png)
+
+| Animation | What the pet does | When, for example |
+| --- | --- | --- |
+| `stretch` | Stretches with a big yawn | Getting up |
+| `exercise` | Lifts a barbell | Morning, or your own workout |
+| `brush_teeth` | Brushes its teeth until it foams | Morning and evening |
+| `groom` | Combs itself in front of a mirror | Before you leave home |
+| `eat` | Eats a muffin, the husky a bowl of food | Mealtimes |
+| `phone_support` | Takes calls with a headset and a laptop | Working hours, or while you are in a call |
+| `coding` | Writes code with its glasses on | Working hours |
+| `play` | Throws a paper plane, the husky heads a ball | Afternoon |
+| `music` | Plays the guitar and sings | Music is playing |
+| `video_game` | Shoots at space invaders | Afternoon, or your console is on |
+| `movie` | Watches a movie in 3D with popcorn | The TV is on |
+| `read` | Reads a book | A quiet evening |
+| `bath` | Sits in a bubble bath with a rubber duck | Evening |
+| `bedtime` | Yawns in a nightcap, with a candle | Before `sleep` |
+| `cuddle` | The husky hugs the owl | Everybody is home |
+| `cuddle_sleep` | The husky sleeps curled around the owl | Night |
 
 ## Actions
 

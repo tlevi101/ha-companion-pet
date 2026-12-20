@@ -32,6 +32,22 @@ play_animation:
             - low_battery
             - repair
             - alert
+            - stretch
+            - exercise
+            - brush_teeth
+            - groom
+            - eat
+            - phone_support
+            - coding
+            - play
+            - music
+            - video_game
+            - movie
+            - read
+            - bath
+            - bedtime
+            - cuddle
+            - cuddle_sleep
     duration:
       example: 5
       selector:

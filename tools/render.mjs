@@ -114,11 +114,18 @@ const assets = () => {
     }
     console.log(`${target.pathname}: ${ICONS.length} icons`);
   }
-  for (const [name, character] of [["animations", "barn_owl"], ["husky", "husky"]]) {
+  const names = Object.keys(ANIMATIONS);
+  const daily = names.indexOf("stretch"); // from here on it is what the pet does all day
+  for (const [name, character, animations, columns] of [
+    ["animations", "barn_owl", names.slice(0, daily), 7],
+    ["husky", "husky", names.slice(0, daily), 7],
+    ["routine", "barn_owl", names.slice(daily), 8],
+    ["husky-routine", "husky", names.slice(daily), 8],
+  ]) {
     film(
       new URL(`docs/${name}.png`, ROOT).pathname,
-      Object.keys(ANIMATIONS).map((animation) => ({ animation, character })),
-      { columns: 7, scale: 2, ms: 7000, step: 100 },
+      animations.map((animation) => ({ animation, character })),
+      { columns, scale: 2, ms: 7000, step: 100 },
     );
   }
   film(

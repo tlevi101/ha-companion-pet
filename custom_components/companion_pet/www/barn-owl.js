@@ -1,4 +1,4 @@
-import { pair, palette, sprite } from "./sprite.js";
+import { mirrored, pair, palette, sprite } from "./sprite.js";
 
 /**
  * Barn owl (Tyto alba, "gyöngybagoly"), sitting on its branch.
@@ -39,6 +39,8 @@ const colors = palette({
   P: "#a7756a", // beak in shade
   i: "#eadcc6", // top of the beak
   r: "#f4b8a8", // blush
+  1: "#e2504f", // red lens
+  2: "#4a8fd0", // blue lens
 });
 
 const tail = sprite([
@@ -343,6 +345,74 @@ const wingChin = sprite([
   "...kkkk.......",
 ]);
 
+/** Raised and slanted outwards. */
+const wingUp = sprite(
+  wingHead.rows.map((row, i) => {
+    const shift = Math.round(i * 0.3);
+    return ".".repeat(shift) + row + ".".repeat(8 - shift);
+  }),
+);
+
+/** A smaller owl, asleep in somebody's arms. */
+const small = mirrored([
+  "......kkkk",
+  "....kkllll",
+  "...kllslll",
+  "..klllllsl",
+  "..kloooolb",
+  ".kloowwooo",
+  ".kowwwwwwo",
+  ".kowwwwwww",
+  ".kowwwwwwt",
+  ".koweeewti",
+  ".kowwwwwwp",
+  ".kowrrwwwp",
+  ".kboowwwwP",
+  "..kbboowww",
+  "..kkkbboow",
+  ".kllkkkbbo",
+  "klllbkKkkk",
+  "kllsbkwwww",
+  "klllbkwqww",
+  "kllbbkwwww",
+  "klsbbbkwwq",
+  "kllbbBkwww",
+  ".klbbBkwqw",
+  ".kbbBBkwww",
+  "..kbBBkwww",
+  "...kkkkwww",
+  "......kkkk",
+]);
+
+const reading = mirrored([".eeeee...", "e.....e..", "e.....eee", "e.....e..", "e.....e..", ".eeeee..."]);
+
+const movie = sprite([
+  "eeeeeeeeeeeeeeeeeeee",
+  "e111111eeeeee222222e",
+  "e111111eeeeee222222e",
+  "e111111eeeeee222222e",
+  "e111111eeeeee222222e",
+  "eeeeeeeee..eeeeeeeee",
+]);
+
+const headset = mirrored([
+  ".........eeeee",
+  ".......eeSSSSS",
+  "......eSee....",
+  ".....eSe......",
+  "....eSe.......",
+  "...eSe........",
+  "..eSe.........",
+  "..eSe.........",
+  ".eeeee........",
+  "eePPee........",
+  "ePppPe........",
+  "ePppPe........",
+  "ePppPe........",
+  "eePPee........",
+  ".eeeee........",
+]);
+
 const eyes = {
   open: pair([".ee", "ehe", "eee", "ee."]),
   closed: pair(["...", "...", "eee", "..."]),
@@ -381,7 +451,18 @@ export default {
     grip: { sprite: wingGrip, x: 13, y: 31, over: "body" },
     lift: { sprite: sprite(wingGrip.rows.slice(5)), x: 13, y: 31, over: "head" },
     chin: { sprite: wingChin, x: 17, y: 33, over: "head" },
+    brush: { sprite: wingChin, x: 9, y: 28, over: "head" },
+    up: { sprite: wingUp, x: 8, y: 7 },
+    fret: { sprite: wingWaveLow, x: 7, y: 32 },
+    hug: { sprite: wingGrip, x: 13, y: 31, over: "body" },
   },
+  // Made to fit. Reading glasses, glasses for a 3D movie and a headset.
+  eyewear: {
+    reading: { sprite: reading, x: 23, y: 20 },
+    movie: { sprite: movie, x: 22, y: 20 },
+  },
+  headset: { sprite: headset, x: 18, y: 10, mic: [21, 24] },
+  small,
   // Where things are worn or held.
   anchors: {
     neck: [21, 32],
@@ -392,5 +473,7 @@ export default {
     hat: [32, 16], // the middle of its brim
     waveHigh: [11, 26], // the hand in that pose
     waveLow: [10, 42],
+    brush: [18, 29],
+    head: [20, 16],
   },
 };

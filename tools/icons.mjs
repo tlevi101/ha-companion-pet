@@ -10,6 +10,7 @@ import {
   WIDTH,
   compose,
   stillFrame,
+  usesGround,
 } from "../custom_components/companion_pet/www/stage.js";
 
 export const SIZE = 144;
@@ -87,8 +88,7 @@ export const drawIcon = ({ animation, worn }, { character, glow }) => {
     accessories: new Set(worn),
     rain: 0,
   });
-  const low = frame.ride || (frame.lie && CHARACTERS[character].lying);
-  const [left, top, side] = crop(stage, low ? HEIGHT : CROP_ROWS);
+  const [left, top, side] = crop(stage, usesGround(frame, character) ? HEIGHT : CROP_ROWS);
   const pixels = Buffer.alloc(SIZE * SIZE * 4);
   const mask = new Float64Array(SIZE * SIZE);
   for (let i = 0; i < mask.length; i++) {

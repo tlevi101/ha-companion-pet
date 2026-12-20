@@ -21,7 +21,7 @@ SERVICE_SAY: Final = "say"
 # Feature of the text entity that can speak, as opposed to the personality.
 FEATURE_SAY: Final = 1
 
-# Keep in step with ANIMATIONS in www/stage.js; tests/frontend checks it.
+# Keep in step with ANIMATIONS in www/animations.js; tests/frontend checks it.
 ANIMATIONS: Final = [
     "idle",
     "sleep",
@@ -44,6 +44,22 @@ ANIMATIONS: Final = [
     "low_battery",
     "repair",
     "alert",
+    "stretch",
+    "exercise",
+    "brush_teeth",
+    "groom",
+    "eat",
+    "phone_support",
+    "coding",
+    "play",
+    "music",
+    "video_game",
+    "movie",
+    "read",
+    "bath",
+    "bedtime",
+    "cuddle",
+    "cuddle_sleep",
 ]
 DEFAULT_ANIMATION: Final = "idle"
 

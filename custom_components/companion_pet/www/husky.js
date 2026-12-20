@@ -1,4 +1,4 @@
-import { pair, palette, sprite } from "./sprite.js";
+import { mirrored, pair, palette, sprite } from "./sprite.js";
 
 /**
  * Siberian husky, sitting in the snow.
@@ -27,6 +27,8 @@ const colors = palette({
   t: "#f08a94", // tongue
   T: "#c95f6e", // tongue in shade
   r: "#f7c3c6", // blush
+  1: "#e2504f", // red lens
+  2: "#4a8fd0", // blue lens
 });
 
 const perch = sprite([
@@ -203,6 +205,235 @@ const lying = sprite([
   "..............................lllllllllllll...........",
 ]);
 
+const crouching = sprite([
+  ".................................kkkkkkkk.........",
+  "............................kkkkkaaaaaaaakk.......",
+  ".....................kkkkkkkaaaaaaaaaaaaaaak......",
+  "..............kkkkkkkaaaaaaaaaaaaaaaaaaaaaaak.....",
+  "............kkaaaaaaaaaaaaaaaaaaaaaaaakkkbbbbk....",
+  "...........kaaaaaaaaaaaaaaaaaaaaaaakkkaaakkkbbk...",
+  "..........kaaaaaaaaaaaaaaaaaaaaaaakaaaaaaaaakbk...",
+  ".........kaaaaaaaaaaaaaaaaaaaaabbkaaaaaaaaaabkbk..",
+  "........kaaaaaaaaaaaaaaaaaaabbbbkaaaaaaaaaabbbkk..",
+  "........kaaaaaaaaaaaaaaabbbbbbbkaaaaaaaaaabbbbbk..",
+  ".......kaaaaaaaaaaaaabbbbbbbbbbkaaaaaaaaabbbbbbk..",
+  ".......kaaaaaaaaaabbbbbbbbbbbbbkaaaaaaaabbbbbbbk..",
+  ".......kaaaaaaabbbbbbbbbbbbbbbkaaaaaaaabbbbbbbbk..",
+  ".......kaaalllllbbblllllbbbbbbkaaaaaaabbbbbbbbbk..",
+  ".......kbblwcccclblwwwwwlbbbbbkaaaaaabbbbbbbbbbk..",
+  ".......kblwwccccclwwwwwwclbbbbbkaaaabbbbbbbbbbbk..",
+  ".......klwwwcccccclwwwwwcclbbbBkaaabbbbbbbbbbbbbk.",
+  "........lwwwcccccclwwwwwcclBBBBkaabbbbbbbbbbbbbbk.",
+  "........lwwwcccccclwwwwwcclBBBBBkbbbbbbbbbbbbbbbk.",
+  ".......lwwwwcccccclwwwwwcclBBBBBBkkbbbbbbbbbbbbbk.",
+  ".......lwwwwcccccclwwwwwcclBBBBBBBBkbbbbbbbbbbbbbk",
+  "......lwwwwwccccclwwwwwwcclBBBBBkkkkkkbbbbbbbbbbbk",
+  "......lwwwwwccccllwwwwwwcclkkkkkBk....kbbbbbbbbbbk",
+  ".....lwwwwwwccclklwwwwwwcclkBBBBBBk...kbbbbbbbbbk.",
+  ".....lwwwwwwcccl.lwwwwwwcclkBBBBBBk...kbbbbbbbbk..",
+  ".....lwwwwwwccl...lwwwwwcclkBBBBBBk..lWWWWWWWWk...",
+  "...lllllllwwcl....lllllllcl.kBBBBBk...lWWWWWWl....",
+  ".llwwwwwwwlll...llwwwwwwwll.kBcccBk..llWWWWWWl....",
+  "lwwwwwwwwwwwl..lwwwwwwwwwwwlcccccccllwwwwwwwwl....",
+  "lwwwwwwwwwwwl..lwwwwwwwwwwwlccccccclwwwwwwwwwwl...",
+  "lwwwwwwwwwwwl..lwwwwwwwwwwwlcccccccllwwwwwwwwl....",
+  "lccclcclccccl..lccclcclcccclllcccll..lwwwwwwl.....",
+  ".llllcclclll....llllcclclll...lll.....llllll......",
+  "....lllll..........lllll..........................",
+]);
+
+const crouchingTail = sprite([
+  "...kkk...........",
+  "..kbbBk..........",
+  ".kbbbBbkk........",
+  "kbbbBbbbbkk......",
+  "kbbbBbbbBbbk.....",
+  "lWWBbbbbBbbbkk...",
+  ".lWWbbbBbbbbBbk..",
+  "..lWWWbBbbbBbbk..",
+  "...lWWWbbbbBbbbk.",
+  "....lWWWbbBbbbbk.",
+  ".....lWWWbBbbbBk.",
+  ".....lWWWBbbbbBk.",
+  ".....lWWWBbbbBbk.",
+  "......lWWbbbbBbk.",
+  "......lWWWbbBbbk.",
+  "......lWWWbbBbbk.",
+  "......lWWWbBbbbbk",
+  "......lWWWbBbbbBk",
+  "......lWWWBbbbbBk",
+  ".....lWWWWBbbbBbk",
+  ".....lWWWBbbbbBk.",
+  "....kbbbbBbbbBk..",
+  "....kbbbBbbbbBk..",
+  "...kbbbbBbbbBk...",
+  "...kbbbBbbbbk....",
+  "..kbbbbBbbbk.....",
+  "..kbbbBbbbbk.....",
+  "..kbbbBbbbk......",
+  "...kbBbbbk.......",
+  "....kBbbk........",
+  ".....kkk.........",
+]);
+
+const stretching = sprite([
+  "........................................kkkkkkk.......",
+  "......................................kkaaaaaaakk.....",
+  ".....................................kaaaaaaaaaaak....",
+  "....................................kaaaaaaaaaaaaak...",
+  "..................................kkaaaaaaaaaaaaaaak..",
+  ".................................kaaaaaaaaaaakaaaabbk.",
+  "................................kaaaaaaaaakkkakkkbbbk.",
+  "..............................kkaaaaaaaakkaaaaaaakkbbk",
+  ".............................kaaaaaaaaakaaaaaaaaaaakbk",
+  "............................kaaaaaaaaakaaaaaaaaaaabbkk",
+  "..........................kkaaaaaaaaaakaaaaaaaaaabbbkk",
+  ".........................kaaaaaaaaaaakaaaaaaaaaabbbbbk",
+  "........................kaaaaaaaaaaaakaaaaaaaaabbbbbbk",
+  "......................kkaaaaaaaaaaaaakaaaaaaaabbbbbbbk",
+  ".....................kaaaaaaaaaaaaaakaaaaaaaabbbbbbbbk",
+  "...................kkaaaaaaaaaaaaabbbkaaaaaabbbbbbbbbk",
+  "..................kaaaaaaaaaaaaaabbbbkaaaaabbbbbbbbbbk",
+  ".................kaaaaaaaaaaaaabbbbbbkaaaabbbbbbbbbbbk",
+  "...............kkaaaaaaaaaaaabbbbbbbbbkaabbbbbbbbbbbbk",
+  "..............kaaaaaaaaaaaaabbbbbbbbbbbkbbbbbbbbbbbbbk",
+  ".............kaaaaaaaaaaaabbbbbbbbbbbbbkbbbbbbbbbbbbbk",
+  "............kaaaaaaaaaaaabbbbbbbbbbbbbbBkbbbbbbbbbbbbk",
+  "...........kaaaaaaaaaaabbbbbbbbbbbbbbBBBBkbbbbbbbbbbk.",
+  "..........kaaaaaaaaaabbbbbbbbbbbbbbBBBBBBBkbbbbbbbbbk.",
+  "..........kaaaaaaaaabbbbbbbbbbbbbbBBBBBBBkkbbbbbbbbbk.",
+  "..........kaaaaaaabbbbbbbbbbbbbbBBBBBBBkk..kbbbbbbbbbk",
+  "..........kaaaaaabbbbbbbbbbbbbbBBBBBBBkBk..kbbbbbbbbk.",
+  ".........kaaaaabbbbbbbbbbbbbbBBBBBBBBkBk...kbbbbbbbbk.",
+  "..........kaabbbbbbbbbbbbbbBBBBBBBBkkBBk...kbbbbbbbbk.",
+  "..........kabbbbbbbbbbbbbbBBBBBBBkkBBBBk...kbbbbbbbk..",
+  "..........kbbbbbbbbbbbbbBBBBBBBBkkBBBBBBk..kbbbbbbbk..",
+  "..........kbbbbbbbbbbbbBBBBBBBkk.kBBBBBBk..lWWWWWWk...",
+  "...........kbbbbbbbbbBBBBBBBBk...kBBBBBBk.lWWWWWWWl...",
+  "............kbbbbbbBBBBBBBBkk....kBBBBBBk..lWWWWWWl...",
+  ".............kbbbbBBBBBBBkk.......kBBBBBk..lWWWWWWl...",
+  "...lllllll....kbBBBBBBBlllllll....kBBBBBk..lWWWWWWl...",
+  ".llwwwwwwwll...kkkkBkllwwwwwwwll.llcccBBk.lllWWWWWl...",
+  "lwwwwwwwwwwwl......klwwwwwwwwwwwlcccccccllwwwwwwwwl...",
+  "lwwwwwwwwwwwl.......lwwwwwwwwwwwlccccccclwwwwwwwwwwl..",
+  "lwwwwwwwwwwwl.......lwwwwwwwwwwwlcccccccllwwwwwwwwl...",
+  "lccclcclccccl.......lccclcclcccclllcccll..lwwwwwwl....",
+  ".llllcclclll.........llllcclclll...lll.....llllll.....",
+  "....lllll...............lllll.........................",
+]);
+
+const stretchingTail = sprite([
+  "...kkk............",
+  "..kbBbkk..........",
+  ".kbbBbbbkkk.......",
+  "kbbBbbbbBbbkk.....",
+  "kbbBbbbBbbbbBkk...",
+  "lWWbbbbBbbbBbbbk..",
+  ".lWWWWBbbbbBbbbk..",
+  "..lWWWWWbbBbbbbBk.",
+  "...lWWWWWbBbbbBbk.",
+  "....llWWWWbbbbBbk.",
+  "......lWWWbbbBbbk.",
+  "......lWWWbbbBbbk.",
+  ".......lWWbbBbbbk.",
+  ".......lWWWbBbbbk.",
+  ".......lWWWBbbbbk.",
+  ".......lWWWBbbbBbk",
+  ".......lWWWbbbbBbk",
+  ".......lWWWbbbBbbk",
+  "......lWWWWbbbBbbk",
+  "......lWWWbbbBbbk.",
+  ".....kbbBbbbbBbk..",
+  ".....kbbBbbbBbbk..",
+  "....kbbBbbbbBbk...",
+  "....kbbBbbbBbk....",
+  "...kbbBbbbbBk.....",
+  "...kbbBbbbBbk.....",
+  "...kbBbbbbBk......",
+  "....kBbbbBk.......",
+  ".....kbbbk........",
+  "......kkk.........",
+]);
+
+const curled = sprite([
+  ".............................kkkkkkkkkkk.................",
+  "..........................kkkaaaaaaaaaaakkk..............",
+  ".......................kkkaaaaaaaaaaaaaaaaakkk...........",
+  "......................kaaaaaaaaaaaaaaaaaaaaabbk..........",
+  "....................kkaaaaaaaaaaaaaaaaaaaaabbbbkk........",
+  "...................kaaaaaaaaaaaaBBaBBBaBBbbbbbbbbk.......",
+  "..................kaaaaaaaaaBBaBBaaaBaaaBBbBBbbbbbk......",
+  ".................kaaaaaaaaaBBaaaaaaaaabbbbbbBBbbbbbk.....",
+  "................kaaaaaaaBBaaaaaaaaaabbbbbbbbbbbBBbbbk....",
+  "...............kaaaaaaaBBaaaaaaaaaabbbbbbbbbbbbbBBbbbk...",
+  "............kkkaaaaaaBaaaaaaaaaaabbbbbbbbbbbbbbbbbbBbbk..",
+  ".........kkkaaaaaaaaBaaaaaaaaaaabbbbWbbbbbbbbbbbbbbbbbk..",
+  "........kaaaaaaaaaaaBaaaaaabaabbWWWWWWWWWbbbbbbbbbbbbbbk.",
+  "......kkaaaaaaaaaaaaaaaaaabbbbWWWWWWWWWWWWWbbbbbbbbbbbbk.",
+  ".....kaaaaaaaaaaaaaaaaaabbbbbWWWWWWWWWWWWWWcbbbbbbbbbbbBk",
+  "....kaaaaaaaaaaaaaaaaabbbbbWWWWWWWWWWWWWWWWcccbbbbbbbBBBk",
+  "...kaaaaaaaaaaaaaaaabbbbbbbWWWWWWWWWWWWWWWWcccbbbbbbBBBBk",
+  "..kaaaaaaaaaaaaaaabbbbbbbbWWWWWWWWWWWWWWWWWccccbbbBBBBBBk",
+  "..kaaaaaaaaaaaaaabbbbbbbbWWWWWWWWWWWWWWWWWWcccccbBBBBBBBk",
+  ".kaaaaaaaaaaaaabbbbbbbbbbWWWWWWWWWWWWWWWWWWcccccBBBBBBBBk",
+  ".kaaaaaaaaaaabbbbbbbbbbbbWWWWWWWWWWWWWWWWWWcccccBBBBBBBBk",
+  ".kaaaaaaaaabbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBBBk",
+  ".kaaaaaaabbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBBBk",
+  "kaaaaaaabbbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBBBk",
+  ".kaaaabbbbbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBBBk",
+  ".kaabbbbbbbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBBBk",
+  ".kbbbbbbbbbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWccccccBBBBBdk.",
+  ".kbbbbbbbbbbbbbbbbbbbbBBWWWWWWWWWWWWWWWWWWWccccccBBBdddk.",
+  "..kbbbbbbbbbbbbbbbbbBBBBBWWWWWWWWWWWWWWWWWWcccccBBBdddk..",
+  "..kbbbbbbbbbbbbbbbbBBBBBBWWWWWWWWWWWWWWWWWWcccccBddddk...",
+  "...kbbbbbbbbbbbbbBBBBBBBBWWWWWWWWWWWWWWWWWWcccccdddddk...",
+  "....kbbbbbbbbbbBBBBBBBBBBBWWWWWWWWWWWWWWWWWccccdddddk....",
+  ".....kbbbbbbbBBBBBBBBBBBBBBWWWWWWWWWWWWWWWWcccdddddk.....",
+  "......kkbbbBBBBBBBBBBBBBBddWWWWWWWWWWWWWWWWcccddddk......",
+  "........kbBBBBBBBBBBBBBBddddBWWWWWWWWWWWWWWcdddddk.......",
+  ".........kkkBBBBBBBBBBdddBBBBBWWWWWWWWWWWWWddddkk........",
+  "............kkkkkkBkkkkkBBBBBBBBWWWWWWWWWddddkk..........",
+  "........................kkBBBBBBBBBBWddddddkk............",
+  "..........................kkkkBBBBBddddkkkk..............",
+  "..............................kkkkkkkkk..................",
+]);
+
+const curledTail = sprite([
+  ".............................kkk.....",
+  "...........................kkaaakk...",
+  "..........................kaaaaabbk..",
+  "..........................kaaaabbbk..",
+  ".........................kaaaabbbbbk.",
+  ".........................kaaaabbbbbk.",
+  "........................kaaaabbbbbbbk",
+  "........................kaaabbbbbbbBk",
+  "........................kaabbbbkkkBBk",
+  "........................kabbbkkbbbkBk",
+  "..................kkkkkkkkkkkBbbbbBkk",
+  ".......kkkkkkkkkkkbbBbbbBbbbbBbbbBbbk",
+  "..llllkbbbBbbbbBbbbBbbbbBbbbBbbbbBbbk",
+  ".lWWWWWWWWWbbbBbbbbBbbbBbbbbBbbbBbbbk",
+  "lWWWWWWWWWWWWWBbbbBbbbbBbbbBbbbbBbbk.",
+  "lWWWWWWWWWWWWWWWWbBbbbBbbbbBbbbBbbk..",
+  "lWWWWWWWWWWWWWWWWWWWbbBbbbBbbbbBbkk..",
+  "lWWWWWWWWWWWWWWWWWWWWWbbbbBbbbBbkk...",
+  ".lWWWWWWWWWWWWWWWWWWWWWbbBbbbbBk.....",
+  "..lllccccccccccccccccccbbBbbbBk......",
+  ".....llcccccccccccccccbbBbbbkk.......",
+  ".......lllllllllllllllkkkkkk.........",
+]);
+
+const curledPaws = sprite([
+  "....lllll........lllll....",
+  "..llwwwwwll....llwwwwwll..",
+  ".lwwwwwwwwwl..lwwwwwwwwwl.",
+  "lwwwwwwwwwwwllwwwwwwwwwwwl",
+  "lwwwwwwwwwwwllwwwwwwwwwwwl",
+  ".lwwlwwlwwwl..lwwlwwlwwwl.",
+  "..lclcclccl....lclcclccl..",
+  "...lllllll......lllllll...",
+]);
+
 const pawDown = sprite([
   "...cccccc..",
   "..cwwwwccc.",
@@ -337,6 +568,48 @@ const pawChin = sprite([
   "..kkk.......",
 ]);
 
+/** Fingers around the neck of a guitar. */
+const fingers = sprite([".ll.ll.", "lwwlwwl", "lwwlwwl", ".ll.ll."]);
+
+const reading = mirrored([
+  "..kkkkk....",
+  ".k.....k...",
+  "k.......kkk",
+  "k.......k..",
+  "k.......k..",
+  ".k.....k...",
+  "..kkkkk....",
+]);
+
+const movie = sprite([
+  "eeeeeeeeeeeeeeeeeeeeeeee",
+  "e11111111eeeeee22222222e",
+  "e11111111eeeeee22222222e",
+  "e11111111eeeeee22222222e",
+  "e11111111eeeeee22222222e",
+  "e11111111eeeeee22222222e",
+  "eeeeeeeeeee..eeeeeeeeeee",
+]);
+
+const headset = mirrored([
+  "............eeeeee",
+  "..........eeBBBBBB",
+  "........eeBBeeeeee",
+  ".......eBBee......",
+  "......eBee........",
+  ".....eBe..........",
+  "....eBe...........",
+  "...eee............",
+  "..eBe.............",
+  ".eeeee............",
+  "eeTTee............",
+  "eTttTe............",
+  "eTttTe............",
+  "eTttTe............",
+  "eeTTee............",
+  ".eeeee............",
+]);
+
 /** Both eyes catch the light on the same side. */
 const same = (rows) => [sprite(rows), sprite(rows)];
 
@@ -358,18 +631,69 @@ export default {
   head: { sprite: head, x: 16, y: 12 },
   // With a headache it hangs its head, ears down, instead of holding it.
   bowed: { sprite: bowed, x: 10, y: 16, down: 3, face: 1 },
-  // Curled up in the snow, with its head on its paws.
-  lying: {
-    sprite: bowed,
-    x: 10,
-    y: 16,
-    across: -7,
-    down: 24,
-    face: 1,
-    body: { sprite: lying, x: 11, y: 37 },
-    neck: [14, 63],
-    umbrella: [33, 57], // planted in the snow
-    effects: 17, // how much lower they are
+  // Ways to be that need another body. Everything on the head moves with it.
+  poses: {
+    // Curled up in the snow, with its head on its paws.
+    lying: {
+      sprite: bowed,
+      x: 10,
+      y: 16,
+      across: -7,
+      down: 24,
+      face: 1,
+      body: { sprite: lying, x: 11, y: 37 },
+      neck: [14, 63],
+      umbrella: [33, 57], // planted in the snow
+      canopy: 25,
+      effects: 17, // how much lower they are
+    },
+    // Half up, on the way to a stretch.
+    crouching: {
+      wide: true, // no room to move over for the umbrella
+      sprite: bowed,
+      x: 10,
+      y: 16,
+      across: -6,
+      down: 11,
+      face: 1,
+      tail: { sprite: crouchingTail, x: 48, y: 19 },
+      body: { sprite: crouching, x: 12, y: 36 },
+      neck: [15, 50],
+      umbrella: [33, 57],
+      canopy: 0,
+    },
+    // Front down, bottom up.
+    stretching: {
+      wide: true,
+      sprite: bowed,
+      x: 10,
+      y: 16,
+      across: -7,
+      down: 22,
+      face: 1,
+      tail: { sprite: stretchingTail, x: 46, y: 7 },
+      body: { sprite: stretching, x: 7, y: 27 },
+      neck: [14, 61],
+      umbrella: [33, 57],
+      canopy: 0,
+    },
+    // Around somebody else.
+    curled: {
+      wide: true,
+      sprite: head,
+      x: 16,
+      y: 12,
+      across: -15,
+      down: 23,
+      body: { sprite: curled, x: 6, y: 29 },
+      front: [
+        { sprite: curledTail, x: 27, y: 47 },
+        { sprite: curledPaws, x: 4, y: 60 },
+      ],
+      neck: [6, 60],
+      umbrella: [29, 57],
+      canopy: 17,
+    },
   },
   mouth: {
     x: 28,
@@ -386,12 +710,22 @@ export default {
     grip: { sprite: pawHold, x: 15, y: 42, over: "body" },
     lift: { sprite: pawHold, x: 15, y: 37, over: "head" },
     chin: { sprite: pawChin, x: 16, y: 33, over: "head" },
+    brush: { sprite: pawChin, x: 12, y: 33, over: "head" },
+    up: { sprite: pawWaveHigh, x: 8, y: 32, over: "body" },
+    fret: { sprite: pawWaveLow, x: 7, y: 40, over: "body", hand: { sprite: fingers, x: 9, y: 40 } },
+    hug: { sprite: pawHold, x: 14, y: 51, over: "body" },
     waveHigh: { sprite: pawWaveHigh, x: 8, y: 32, over: "body" },
     waveLow: { sprite: pawWaveLow, x: 7, y: 40, over: "body" },
     across: { sprite: pawAcross, x: 19, y: 42, over: "body" },
     reach: { sprite: pawReach, x: 0, y: 40, over: "body" },
     head: { sprite: pawDown, x: 21, y: 49, over: "body" },
   },
+  // Made to fit. Reading glasses, glasses for a 3D movie and a headset.
+  eyewear: {
+    reading: { sprite: reading, x: 21, y: 25 },
+    movie: { sprite: movie, x: 20, y: 25 },
+  },
+  headset: { sprite: headset, x: 14, y: 15, mic: [17, 30] },
   anchors: {
     neck: [21, 37],
     glasses: [23, 26],
@@ -401,5 +735,6 @@ export default {
     hat: [32, 19],
     waveHigh: [13, 37],
     waveLow: [11, 45],
+    brush: [16, 35],
   },
 };

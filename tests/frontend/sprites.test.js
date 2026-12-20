@@ -54,12 +54,20 @@ test("the integration offers exactly the characters that are drawn", () => {
   assert.deepEqual([...list.matchAll(/"(\w+)"/g)].map((m) => m[1]), Object.keys(CHARACTERS));
 });
 
+/** A frame as a character plays it. */
+const played = (frame, pet) => {
+  const [name] = Object.entries(CHARACTERS).find(([, character]) => character === pet);
+  return { ...frame, ...frame.only?.[name] };
+};
+
 test("every character has the poses and expressions the animations use", () => {
   for (const pet of Object.values(CHARACTERS)) {
     for (const [name, frames] of Object.entries(ANIMATIONS)) {
-      for (const frame of frames) {
+      for (const frame of frames.map((scene) => played(scene, pet))) {
         assert.ok(frame.ms >= 100, `${name} has a frame shorter than 100 ms`);
         for (const pose of [frame.left, frame.right]) assert.ok(!pose || pet.limbs[pose], pose);
+        assert.ok(!frame.eyewear || pet.eyewear[frame.eyewear], frame.eyewear);
+        assert.ok(!frame.carryRight || pet.anchors[frame.right], `${name} has no right hand to carry with`);
         assert.ok(!frame.eyes || pet.eyes.sprites[frame.eyes], frame.eyes);
         assert.ok(!frame.mouth || pet.mouth[frame.mouth], frame.mouth);
         assert.ok(!frame.carry || pet.anchors[frame.left], `${name} has no hand to carry with`);
@@ -81,14 +89,28 @@ test("every animation moves, with any accessory", () => {
   }
 });
 
-test("a pet that lies down keeps its whole face on the stage", () => {
-  for (const pet of Object.values(CHARACTERS).filter(({ lying }) => lying)) {
+test("a pet that is not sitting keeps its whole face on the stage", () => {
+  const seen = new Set();
+  for (const pet of Object.values(CHARACTERS)) {
     for (const [name, frames] of Object.entries(ANIMATIONS)) {
-      for (const { head: [dx, dy] = [0, 0], sway = 0 } of frames.filter(({ lie }) => lie)) {
-        const left = pet.lying.x + pet.lying.across + dx + sway - 3; // 3 for the umbrella
-        const bottom = pet.lying.y + pet.lying.down + dy + pet.lying.sprite.h;
+      for (const scene of frames) {
+        const { pose: key, head: [dx, dy] = [0, 0], sway = 0 } = played(scene, pet);
+        const pose = pet.poses?.[key];
+        if (!pose) continue;
+        seen.add(key);
+        const left = pose.x + pose.across + dx + sway - (pose.wide ? 0 : 3); // 3 for the umbrella
+        const bottom = pose.y + pose.down + dy + pose.sprite.h;
         assert.ok(left >= 0 && bottom <= HEIGHT, `${name} cuts off the head`);
       }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ["crouching", "curled", "lying", "stretching"]);
+});
+
+test("both pets are there when they cuddle, whoever plays it", () => {
+  for (const name of ["cuddle", "cuddle_sleep"]) {
+    for (const frame of ANIMATIONS[name]) {
+      assert.equal(render({ frame, character: "husky" }), render({ frame, character: "barn_owl" }));
     }
   }
 });
