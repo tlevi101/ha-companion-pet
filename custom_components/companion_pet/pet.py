@@ -1,6 +1,7 @@
 """What a pet is doing, saying and wearing."""
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -55,6 +56,11 @@ class Pet:
     def animation(self) -> str:
         """Return the animation being played."""
         return self._playlist.animation
+
+    @property
+    def playing(self) -> tuple[str, datetime | None, str | None]:
+        """Return how the animation is played, when it ends and what comes then."""
+        return self._playlist.playing
 
     @property
     def queue(self) -> list[dict[str, str | None]]:

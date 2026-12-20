@@ -74,6 +74,71 @@
           "vacuum": "Vacuuming",
           "video_game": "Playing a video game",
           "wave": "Waving"
+        },
+        "state_attributes": {
+          "played_as": {
+            "name": "Played as",
+            "state": {
+              "moment": "Moment",
+              "queue": "Queue",
+              "routine": "Routine"
+            }
+          },
+          "ends_at": {
+            "name": "Ends at"
+          },
+          "next_animation": {
+            "name": "Next",
+            "state": {
+              "alert": "Alert",
+              "bath": "Taking a bath",
+              "bedtime": "Getting ready for bed",
+              "brush_teeth": "Brushing its teeth",
+              "celebrate": "Celebrating",
+              "check_watch": "Checking the time",
+              "coding": "Coding",
+              "coffee": "Drinking coffee",
+              "cold": "Too cold",
+              "cuddle": "Cuddling",
+              "cuddle_sleep": "Sleeping together",
+              "eat": "Eating",
+              "exercise": "Exercising",
+              "full_moon": "Singing to the full moon",
+              "groom": "Grooming",
+              "happy": "Happy",
+              "hot": "Too hot",
+              "ice_pack": "Holding an ice pack",
+              "idle": "Idle",
+              "love": "Sending love",
+              "low_battery": "Out of battery",
+              "movie": "Watching a movie",
+              "music": "Playing the guitar",
+              "open_window": "Opening a window",
+              "phone_support": "On the phone",
+              "play": "Playing",
+              "read": "Reading",
+              "repair": "Repairing",
+              "shopping": "Shopping",
+              "sleep": "Sleeping",
+              "stretch": "Stretching",
+              "thinking": "Thinking",
+              "thunderstorm": "Scared of the storm",
+              "travel": "Off on a trip",
+              "vacuum": "Vacuuming",
+              "video_game": "Playing a video game",
+              "wave": "Waving"
+            }
+          },
+          "queue": {
+            "name": "Queue"
+          },
+          "character": {
+            "name": "Character",
+            "state": {
+              "barn_owl": "Barn owl",
+              "husky": "Husky"
+            }
+          }
         }
       }
     },

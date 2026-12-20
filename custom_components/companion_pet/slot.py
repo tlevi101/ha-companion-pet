@@ -1,10 +1,12 @@
 """A value that can be replaced for a while."""
 
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
 
 
 class Slot:
@@ -25,6 +27,8 @@ class Slot:
         self._waiting = 0.0
         self.value = value
         self.lasting = value
+        # When the value is over, once its time runs.
+        self.ends: datetime | None = None
 
     @callback
     def set(self, value: str, duration: float, *, start: bool = True) -> None:
@@ -46,6 +50,7 @@ class Slot:
     def start(self) -> None:
         """Start the time of the value, unless it already runs."""
         if self._waiting:
+            self.ends = dt_util.utcnow() + timedelta(seconds=self._waiting)
             self._cancel = async_call_later(self._hass, self._waiting, self._expire)
             self._waiting = 0
 
@@ -53,6 +58,7 @@ class Slot:
     def stop(self) -> None:
         """Cancel the pending fallback."""
         self._waiting = 0
+        self.ends = None
         if self._cancel:
             self._cancel()
             self._cancel = None
@@ -61,5 +67,6 @@ class Slot:
     def _expire(self, _now: Any) -> None:
         """Fall back to the lasting value."""
         self._cancel = None
+        self.ends = None
         self.value = self.lasting
         self._on_change()

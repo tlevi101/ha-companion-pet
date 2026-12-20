@@ -12,9 +12,12 @@ CHARACTERS: Final = ["barn_owl", "husky"]
 ATTR_ANIMATION: Final = "animation"
 ATTR_CHARACTER: Final = "character"
 ATTR_DURATION: Final = "duration"
+ATTR_ENDS_AT: Final = "ends_at"
 ATTR_MAX_DURATION: Final = "max_duration"
 ATTR_MESSAGE: Final = "message"
+ATTR_NEXT_ANIMATION: Final = "next_animation"
 ATTR_PERSONALITY: Final = "personality"
+ATTR_PLAYED_AS: Final = "played_as"
 ATTR_QUEUE: Final = "queue"
 ATTR_REPEAT: Final = "repeat"
 ATTR_UNTIL: Final = "until"
@@ -71,6 +74,11 @@ ANIMATIONS: Final = {
     "cuddle_sleep": 5600,
 }
 DEFAULT_ANIMATION: Final = "idle"
+
+# Why an animation is shown.
+PLAYED_AS_MOMENT: Final = "moment"
+PLAYED_AS_QUEUE: Final = "queue"
+PLAYED_AS_ROUTINE: Final = "routine"
 
 ACCESSORIES: Final = ["umbrella", "scarf", "sunglasses"]
 

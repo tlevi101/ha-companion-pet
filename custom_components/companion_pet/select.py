@@ -12,12 +12,16 @@ from .const import (
     ANIMATIONS,
     ATTR_ANIMATION,
     ATTR_CHARACTER,
+    ATTR_ENDS_AT,
+    ATTR_NEXT_ANIMATION,
+    ATTR_PLAYED_AS,
     ATTR_QUEUE,
     DEFAULT_ANIMATION,
     DOMAIN,
 )
 from .entity import CompanionPetEntity
 from .pet import CompanionPetConfigEntry
+from .playlist import as_text
 
 OPTIONS = list(ANIMATIONS)
 
@@ -38,7 +42,9 @@ class AnimationSelect(CompanionPetEntity, SelectEntity):
     """The animation being played."""
 
     _attr_options = OPTIONS
-    _unrecorded_attributes = frozenset({ATTR_CHARACTER, ATTR_QUEUE})
+    _unrecorded_attributes = frozenset(
+        {ATTR_CHARACTER, ATTR_ENDS_AT, ATTR_NEXT_ANIMATION, ATTR_PLAYED_AS, ATTR_QUEUE}
+    )
 
     @property
     def current_option(self) -> str:
@@ -54,8 +60,15 @@ class AnimationSelect(CompanionPetEntity, SelectEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Tell the card which character to draw, and what is in the queue."""
-        return {ATTR_CHARACTER: self.pet.character, ATTR_QUEUE: self.pet.queue}
+        """Tell why the animation is shown, and the card which character to draw."""
+        played_as, ends_at, next_animation = self.pet.playing
+        return {
+            ATTR_PLAYED_AS: played_as,
+            ATTR_ENDS_AT: as_text(ends_at),
+            ATTR_NEXT_ANIMATION: next_animation,
+            ATTR_QUEUE: self.pet.queue,
+            ATTR_CHARACTER: self.pet.character,
+        }
 
     async def async_select_option(self, option: str) -> None:
         """Play an animation for the configured duration."""

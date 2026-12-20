@@ -26,8 +26,16 @@ from .const import (
     ATTR_WHILE_ON,
     DEFAULT_ANIMATION,
     DURATION_TURN,
+    PLAYED_AS_MOMENT,
+    PLAYED_AS_QUEUE,
+    PLAYED_AS_ROUTINE,
 )
 from .slot import Slot
+
+
+def as_text(moment: datetime | None) -> str | None:
+    """Return a time as the attributes show it: local, to the second."""
+    return moment and dt_util.as_local(moment).isoformat(timespec="seconds")
 
 
 @dataclass
@@ -43,7 +51,7 @@ class Request:
         return {
             ATTR_ANIMATION: self.animation,
             ATTR_WHILE_ON: self.while_on,
-            ATTR_UNTIL: self.until and self.until.isoformat(),
+            ATTR_UNTIL: as_text(self.until),
         }
 
 
@@ -72,6 +80,7 @@ class Playlist:
         # for the routine.
         self._turns: list[Request | None] = [None]
         self._cancel_turn: CALLBACK_TYPE | None = None
+        self._turn_ends: datetime | None = None
         self._cancel_until: CALLBACK_TYPE | None = None
         self._cancel_watch: CALLBACK_TYPE | None = None
 
@@ -83,6 +92,33 @@ class Playlist:
         if request := self._turns[0]:
             return request.animation
         return self._routine.value
+
+    @property
+    def playing(self) -> tuple[str, datetime | None, str | None]:
+        """Return how the animation is played, when it ends and what comes then.
+
+        As things stand now. Whatever changes it first, like a moment or an
+        entity that turns off, makes the pet tell it again.
+        """
+        turn = self._turns[0]
+        following = next(
+            (other for other in self._turns[1:] if self._is_active(other)), turn
+        )
+        if self._moment.value:
+            return PLAYED_AS_MOMENT, self._moment.ends, self._shown(turn)
+        if turn:
+            ends = min(
+                (end for end in (self._turn_ends, turn.until) if end), default=None
+            )
+            return PLAYED_AS_QUEUE, ends, self._shown(following)
+        changes = []
+        if self._routine.ends:
+            changes.append((self._routine.ends, self._routine.lasting))
+        if following and self._turn_ends:
+            changes.append((self._turn_ends, following.animation))
+        if not changes:
+            return PLAYED_AS_ROUTINE, None, None
+        return PLAYED_AS_ROUTINE, *min(changes)
 
     @property
     def lasting(self) -> str:
@@ -97,6 +133,10 @@ class Playlist:
     @property
     def _requests(self) -> list[Request]:
         return [request for request in self._turns if request]
+
+    def _shown(self, turn: Request | None) -> str:
+        """Return what is shown when it is the turn of a request or the routine."""
+        return turn.animation if turn else self._routine.value
 
     @callback
     def restore(self, lasting: str, queue: list[dict[str, str | None]]) -> None:
@@ -230,15 +270,17 @@ class Playlist:
     def _start_turn(self) -> None:
         """Let the next one have a turn after a while, if there is any."""
         self._cancel("_cancel_turn")
+        self._turn_ends = None
         if len(self._turns) > 1:
-            self._cancel_turn = async_call_later(
-                self._hass, self._durations[DURATION_TURN], self._end_turn
-            )
+            duration = self._durations[DURATION_TURN]
+            self._turn_ends = dt_util.utcnow() + timedelta(seconds=duration)
+            self._cancel_turn = async_call_later(self._hass, duration, self._end_turn)
 
     @callback
     def _end_turn(self, _now: datetime) -> None:
         """Let the next one have a turn."""
         self._cancel_turn = None
+        self._turn_ends = None
         self._turns.append(self._turns.pop(0))
         self._skip_inactive(restart=True)
         self._changed()

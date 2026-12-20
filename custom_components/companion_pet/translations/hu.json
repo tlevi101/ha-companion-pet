@@ -74,6 +74,71 @@
           "vacuum": "Porszívózik",
           "video_game": "Videójátékozik",
           "wave": "Integet"
+        },
+        "state_attributes": {
+          "played_as": {
+            "name": "Lejátszás módja",
+            "state": {
+              "moment": "Pillanat",
+              "queue": "Sor",
+              "routine": "Rutin"
+            }
+          },
+          "ends_at": {
+            "name": "Vége"
+          },
+          "next_animation": {
+            "name": "Utána jön",
+            "state": {
+              "alert": "Figyelmeztet",
+              "bath": "Fürdik",
+              "bedtime": "Lefekvéshez készül",
+              "brush_teeth": "Fogat mos",
+              "celebrate": "Ünnepel",
+              "check_watch": "Az óráját mutogatja",
+              "coding": "Programozik",
+              "coffee": "Kávézik",
+              "cold": "Fázik",
+              "cuddle": "Összebújik",
+              "cuddle_sleep": "Összebújva alszik",
+              "eat": "Eszik",
+              "exercise": "Edz",
+              "full_moon": "Holdat néz",
+              "groom": "Fésülködik",
+              "happy": "Örül",
+              "hot": "Melege van",
+              "ice_pack": "Jégakkut tart",
+              "idle": "Nézelődik",
+              "love": "Szeretetet küld",
+              "low_battery": "Lemerült",
+              "movie": "Filmet néz",
+              "music": "Gitározik",
+              "open_window": "Ablakot nyit",
+              "phone_support": "Telefonon dolgozik",
+              "play": "Játszik",
+              "read": "Olvas",
+              "repair": "Szerel",
+              "shopping": "Bevásárol",
+              "sleep": "Alszik",
+              "stretch": "Nyújtózik",
+              "thinking": "Gondolkodik",
+              "thunderstorm": "Fél a vihartól",
+              "travel": "Utazni készül",
+              "vacuum": "Porszívózik",
+              "video_game": "Videójátékozik",
+              "wave": "Integet"
+            }
+          },
+          "queue": {
+            "name": "Sor"
+          },
+          "character": {
+            "name": "Karakter",
+            "state": {
+              "barn_owl": "Gyöngybagoly",
+              "husky": "Husky"
+            }
+          }
         }
       }
     },

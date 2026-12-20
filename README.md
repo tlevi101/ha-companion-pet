@@ -119,9 +119,20 @@ How the queue works:
 - A new animation interrupts the routine. If another one from the queue is playing, it is the next.
 - An animation leaves the queue as soon as its `while_on` entity is not on any more, or when its time limit is over, even if it is still waiting.
 - An animation is in the queue only once. Asking for it again just renews its time limit. That keeps the queue short: with four events a round takes at most 25 minutes.
-- The queue survives a restart. What is in it can be seen in the `queue` attribute of the animation entity.
+- The queue survives a restart.
 
 `play_animation` with a duration of `0`, or an animation chosen on a dashboard while `number.owl_animation_duration` is `0`, is shown at once and then stays as the routine.
+
+### What the pet is doing
+
+The attributes of the animation entity tell why it plays what it plays. Open the entity to see them, or use them in a template, such as `{{ state_attr('select.owl_animation', 'next_animation') }}`.
+
+| Attribute | |
+| --- | --- |
+| `played_as` | `moment`, `queue` or `routine` |
+| `ends_at` | When it is over. A moment, or a `while_on` entity that is not on any more, can end it sooner. Empty if it has no end |
+| `next_animation` | What comes after it, as things stand now |
+| `queue` | The animations in the queue in the order of their turns, with their `while_on` entity and the end of their time limit (`until`) |
 
 ## Actions
 

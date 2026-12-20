@@ -1,5 +1,6 @@
 """Tests for the order in which a pet plays what it is asked for."""
 
+from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
@@ -10,6 +11,7 @@ import voluptuous as vol
 from custom_components.companion_pet.const import ANIMATIONS
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 from .common import ANIMATION, act, state, wait
 
@@ -50,6 +52,18 @@ def queued(hass: HomeAssistant) -> list[str]:
     return [
         item["animation"] for item in hass.states.get(ANIMATION).attributes["queue"]
     ]
+
+
+def playing(hass: HomeAssistant) -> tuple[str, str | None, str | None]:
+    """Return how the animation is played, when it ends and what comes then."""
+    attributes = hass.states.get(ANIMATION).attributes
+    return attributes["played_as"], attributes["ends_at"], attributes["next_animation"]
+
+
+def later(seconds: float) -> str:
+    """Return a time from now, as the attributes show it."""
+    moment = dt_util.utcnow() + timedelta(seconds=seconds)
+    return dt_util.as_local(moment).isoformat(timespec="seconds")
 
 
 async def turns(
@@ -342,3 +356,41 @@ async def test_nothing_runs_after_unloading(
     await turn_to(hass, CO2, "off")
     await wait(hass, freezer, 10_000)
     assert hass.states.get(ANIMATION) is None
+
+
+async def test_tells_what_it_is_doing(
+    hass: HomeAssistant, pet: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """The pet tells why it plays an animation, until when, and what comes next."""
+    assert playing(hass) == ("routine", None, None)
+    await routine(hass, "read", duration=600)
+    assert playing(hass) == ("routine", later(600), "idle")
+    await turn_to(hass, CO2, "on")
+    await queue(hass, "open_window", while_on=CO2)
+    assert playing(hass) == ("queue", later(TURN), "read")
+    await queue(hass, "low_battery", max_duration=400)
+    assert playing(hass) == ("queue", later(TURN), "low_battery")
+    await play(hass, "wave", duration=5)
+    assert playing(hass) == ("moment", later(5), "open_window")
+    await wait(hass, freezer, 6)
+    assert playing(hass) == ("queue", later(TURN - 6), "low_battery")
+    await wait(hass, freezer, TURN)
+    assert playing(hass) == ("queue", later(94), "read")  # its time is up first
+    await turn_to(hass, CO2, "off")
+    assert playing(hass) == ("queue", later(94), "read")
+    await wait(hass, freezer, 100)
+    assert playing(hass) == ("routine", later(194), "idle")
+
+
+async def test_tells_when_the_routine_has_a_turn(
+    hass: HomeAssistant, pet: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """Whichever comes first: the next turn or the end of the routine."""
+    await routine(hass, "coding", duration=0)
+    await queue(hass, "open_window")
+    await wait(hass, freezer, TURN + 1)
+    assert playing(hass) == ("routine", later(TURN), "open_window")
+    await routine(hass, "read", duration=60)
+    assert playing(hass) == ("routine", later(60), "coding")
+    await act(hass, "companion_pet.clear_queue", ANIMATION)
+    assert playing(hass) == ("routine", later(60), "coding")

@@ -24,10 +24,14 @@ def test_every_animation_has_a_name(language: str) -> None:
     """The entity and the action use the same names."""
     path = INTEGRATION / "translations" / f"{language}.json"
     texts = json.loads(path.read_text())
-    names = texts["entity"]["select"]["animation"]["state"]
+    entity = texts["entity"]["select"]["animation"]
+    names = entity["state"]
     assert names.keys() == set(ANIMATIONS)
     assert len(set(names.values())) == len(names)
     assert texts["selector"]["animation"]["options"] == names
+    attributes = entity["state_attributes"]
+    assert attributes["next_animation"]["state"] == names
+    assert attributes["character"]["state"] == texts["selector"]["character"]["options"]
 
 
 def test_every_animation_has_an_icon() -> None:
