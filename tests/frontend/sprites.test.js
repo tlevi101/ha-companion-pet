@@ -42,10 +42,16 @@ test("sprites are rectangular and use known colors", () => {
   for (const pet of Object.values(CHARACTERS)) checkSprites(pet, pet.colors);
 });
 
-test("the integration offers exactly the animations that are drawn", () => {
+test("the integration offers exactly the animations that are drawn, and knows their length", () => {
   const source = readFileSync("custom_components/companion_pet/const.py", "utf8");
-  const list = source.match(/ANIMATIONS: Final = \[(.*?)\]/s)[1];
-  assert.deepEqual([...list.matchAll(/"(\w+)"/g)].map((m) => m[1]), Object.keys(ANIMATIONS));
+  const list = source.match(/ANIMATIONS: Final = \{(.*?)\}/s)[1];
+  assert.deepEqual(
+    [...list.matchAll(/"(\w+)": (\d+)/g)].map((m) => [m[1], Number(m[2])]),
+    Object.entries(ANIMATIONS).map(([name, frames]) => [
+      name,
+      frames.reduce((length, { ms }) => length + ms, 0),
+    ]),
+  );
 });
 
 test("the integration offers exactly the characters that are drawn", () => {

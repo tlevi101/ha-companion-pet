@@ -2,7 +2,10 @@
   "entity": {
     "number": {
       "animation_duration": { "default": "mdi:timer-play-outline" },
-      "message_duration": { "default": "mdi:message-text-clock-outline" }
+      "message_duration": { "default": "mdi:message-text-clock-outline" },
+      "queue_duration": { "default": "mdi:timer-cancel-outline" },
+      "routine_duration": { "default": "mdi:timer-outline" },
+      "turn_duration": { "default": "mdi:timer-sync-outline" }
     },
     "select": {
       "animation": {
@@ -58,7 +61,10 @@
     }
   },
   "services": {
+    "clear_queue": { "service": "mdi:playlist-remove" },
     "play_animation": { "service": "mdi:animation-play" },
+    "play_routine": { "service": "mdi:home-clock" },
+    "queue_animation": { "service": "mdi:playlist-plus" },
     "say": { "service": "mdi:message-text" }
   }
 }

@@ -1,14 +1,10 @@
 """Tests for the entities and actions of a pet."""
 
-from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.companion_pet.const import DOMAIN
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
@@ -19,34 +15,13 @@ from homeassistant.exceptions import ServiceNotSupported
 from homeassistant.helpers import device_registry as dr
 from homeassistant.loader import async_get_integration
 
-ANIMATION = "select.pearl_animation"
+from .common import ANIMATION, act, state, wait
+
 ANIMATION_DURATION = "number.pearl_animation_duration"
 MESSAGE = "text.pearl_message"
 PERSONALITY = "text.pearl_personality"
 MESSAGE_DURATION = "number.pearl_message_duration"
 UMBRELLA = "switch.pearl_umbrella"
-
-
-async def act(hass: HomeAssistant, action: str, entity_id: str, **data: Any) -> None:
-    """Perform an action on an entity."""
-    domain, service = action.split(".")
-    await hass.services.async_call(
-        domain, service, {"entity_id": entity_id, **data}, blocking=True
-    )
-
-
-async def wait(
-    hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: float
-) -> None:
-    """Let time pass."""
-    freezer.tick(timedelta(seconds=seconds))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
-
-
-def state(hass: HomeAssistant, entity_id: str) -> str:
-    """Return the state of an entity."""
-    return hass.states.get(entity_id).state
 
 
 async def test_config_flow(hass: HomeAssistant) -> None:

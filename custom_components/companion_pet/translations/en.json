@@ -22,6 +22,15 @@
       },
       "message_duration": {
         "name": "Message duration"
+      },
+      "queue_duration": {
+        "name": "Queue time limit"
+      },
+      "routine_duration": {
+        "name": "Routine duration"
+      },
+      "turn_duration": {
+        "name": "Queue turn"
       }
     },
     "select": {
@@ -88,6 +97,11 @@
       }
     }
   },
+  "exceptions": {
+    "entity_not_found": {
+      "message": "Entity {entity_id} does not exist."
+    }
+  },
   "selector": {
     "animation": {
       "options": {
@@ -138,9 +152,19 @@
     }
   },
   "services": {
+    "clear_queue": {
+      "name": "Clear queue",
+      "description": "Takes animations out of the queue.",
+      "fields": {
+        "animation": {
+          "name": "Animation",
+          "description": "Take out only this one. If left out, the queue is emptied."
+        }
+      }
+    },
     "play_animation": {
       "name": "Play animation",
-      "description": "Plays an animation, for example for a few seconds before returning to the previous one.",
+      "description": "Plays an animation at once, for example for a few seconds before returning to what the pet was doing.",
       "fields": {
         "animation": {
           "name": "Animation",
@@ -148,7 +172,47 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Seconds to play it for, after which the pet goes back to its last animation without a time limit. 0 plays it until the next change. If left out, the pet's animation duration is used."
+          "description": "Seconds to play it for. 0 plays it until the next change. If left out, the pet's animation duration is used."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "How many times to play it from beginning to end, instead of a duration."
+        }
+      }
+    },
+    "play_routine": {
+      "name": "Play routine",
+      "description": "Plays an animation for when there is nothing else to show: animations in the queue come first. Afterwards the pet goes back to its last animation without a time limit.",
+      "fields": {
+        "animation": {
+          "name": "Animation",
+          "description": "The animation to play."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to play it for, from when it is first seen. 0 plays it until the next routine. If left out, the pet's routine duration is used."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "How many times to play it from beginning to end, instead of a duration."
+        }
+      }
+    },
+    "queue_animation": {
+      "name": "Queue animation",
+      "description": "Puts an animation in the queue, where it takes turns with the others and with the routine. An animation is in the queue only once.",
+      "fields": {
+        "animation": {
+          "name": "Animation",
+          "description": "The animation to put in the queue."
+        },
+        "while_on": {
+          "name": "While on",
+          "description": "The animation leaves the queue as soon as this entity is not on any more."
+        },
+        "max_duration": {
+          "name": "Time limit",
+          "description": "Seconds after which it leaves the queue in any case. 0 means no limit. If left out, the pet's queue time limit is used."
         }
       }
     },

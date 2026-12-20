@@ -1,5 +1,5 @@
 play_animation:
-  target:
+  target: &pet
     entity:
       integration: companion_pet
       domain: select
@@ -7,7 +7,7 @@ play_animation:
     animation:
       required: true
       example: wave
-      selector:
+      selector: &animations
         select:
           translation_key: animation
           options:
@@ -50,12 +50,53 @@ play_animation:
             - cuddle_sleep
     duration:
       example: 5
-      selector:
+      selector: &seconds
         number:
           min: 0
           max: 86400
           unit_of_measurement: s
           mode: box
+    repeat: &repeat
+      example: 2
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+
+play_routine:
+  target: *pet
+  fields:
+    animation:
+      required: true
+      example: read
+      selector: *animations
+    duration:
+      example: 600
+      selector: *seconds
+    repeat: *repeat
+
+queue_animation:
+  target: *pet
+  fields:
+    animation:
+      required: true
+      example: open_window
+      selector: *animations
+    while_on:
+      example: binary_sensor.high_co2
+      selector:
+        entity: {}
+    max_duration:
+      example: 7200
+      selector: *seconds
+
+clear_queue:
+  target: *pet
+  fields:
+    animation:
+      example: open_window
+      selector: *animations
 
 say:
   target:
@@ -71,9 +112,4 @@ say:
           multiline: true
     duration:
       example: 20
-      selector:
-        number:
-          min: 0
-          max: 86400
-          unit_of_measurement: s
-          mode: box
+      selector: *seconds

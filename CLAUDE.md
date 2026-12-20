@@ -23,11 +23,11 @@ npm run assets                                                            # rege
 
 ## Design rule
 
-The pet knows nothing about the user's home. It is driven only by its own entities, and automations set those. Do not read other sensors or assume a certain dashboard in the integration or the card.
+The pet knows nothing about the user's home. It is driven only by its own entities, and automations set those. Do not read other sensors or assume a certain dashboard in the integration or the card. The one exception is `while_on` of `queue_animation`: an entity that an automation names, watched only to see when it is not on any more.
 
 ## Architecture
 
-**State lives on the server.** One config entry is one pet is one service device. `Pet` (`pet.py`, stored in `entry.runtime_data`) holds everything, and the select, text, number and switch entities are thin views that listen to it. `Slot` implements the timing: a value with a duration falls back to the last value that had none. Because the timers run here and not in the card, every screen changes at once. Timed values are not stored, so after a restart the pet is back at its lasting state. Stored data from older versions lacks newer keys: read those with a default in `Pet.async_load`.
+**State lives on the server.** One config entry is one pet is one service device. `Pet` (`pet.py`, stored in `entry.runtime_data`) holds everything, and the select, text, number and switch entities are thin views that listen to it. `Slot` (`slot.py`) implements the timing: a value with a duration falls back to the last value that had none. `Playlist` (`playlist.py`) decides which animation is shown, from three layers: a moment, the queue whose requests take turns, and the routine. The rules are in the README under "What plays when", and each has a test in `test_playlist.py`. Because the timers run here and not in the card, every screen changes at once. Timed values are not stored, so after a restart the pet is back at its lasting state and its queue. Stored data from older versions lacks newer keys: read those with a default in `Pet.async_load`.
 
 A pet has two text entities. Only the message can be a target of `companion_pet.say` (`FEATURE_SAY`); the personality is just kept for the AI prompts in users' automations.
 
@@ -49,7 +49,7 @@ The card has to stay light enough for an old wall tablet. `hass` changes with ev
 
 ## Changes that span several files
 
-- **Animation:** `ANIMATIONS` in `const.py` and in `animations.js` (a frontend test compares them, including the order), `services.yaml`, `icons.json`, both translations (two lists each) and the tables in the README, then `npm run assets`.
+- **Animation:** `ANIMATIONS` in `const.py` and in `animations.js` (a frontend test compares them, including the order and the length in milliseconds, which `repeat` needs), `services.yaml`, `icons.json`, both translations (two lists each) and the tables in the README, then `npm run assets`.
 - **Accessory:** `ACCESSORIES` in `const.py` and in `companion-pet-card.js`, drawing in `props.js` and `compose()`, `tools/icons.mjs` (doubles the number of icons, now 1184), `icons.json` and both translations.
 - **Card option:** `getConfigForm()` and `TEXTS` (`en` and `hu`) in the card, plus the options table in the README.
 - **Character:** a file shaped like `barn-owl.js`, `CHARACTERS` in `stage.js` and in `const.py` (compared by a test), `IDLE_ICONS` in `select.py`, `selector.character` in both translations, then `npm run assets`.

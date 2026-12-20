@@ -11,11 +11,12 @@ from homeassistant.util.yaml import load_yaml_dict
 INTEGRATION = Path("custom_components/companion_pet")
 
 
-def test_action_offers_every_animation() -> None:
-    """The action has the same options as the entity."""
+def test_actions_offer_every_animation() -> None:
+    """The actions have the same options as the entity."""
     actions = load_yaml_dict(str(INTEGRATION / "services.yaml"))
-    field = actions["play_animation"]["fields"]["animation"]
-    assert field["selector"]["select"]["options"] == ANIMATIONS
+    for action in ("play_animation", "play_routine", "queue_animation", "clear_queue"):
+        field = actions[action]["fields"]["animation"]
+        assert field["selector"]["select"]["options"] == list(ANIMATIONS)
 
 
 @pytest.mark.parametrize("language", ["en", "hu"])
@@ -40,4 +41,4 @@ def test_readme_describes_every_animation() -> None:
     """In the order of the pictures."""
     rows = Path("README.md").read_text().split("## Animations")[1].split("\n## ")[0]
     names = [row.split("`")[1] for row in rows.splitlines() if row.startswith("| `")]
-    assert names == ANIMATIONS
+    assert names == list(ANIMATIONS)

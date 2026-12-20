@@ -37,7 +37,10 @@ For a pet called *Owl*. Entity IDs depend on the name and on the language of you
 | Entity | What it does |
 | --- | --- |
 | `select.owl_animation` | What the owl is doing, see [Animations](#animations) |
-| `number.owl_animation_duration` | Seconds the next animation lasts. `0` means until it is changed |
+| `number.owl_animation_duration` | Seconds an animation lasts if it is played without a duration, or chosen on a dashboard. `0` means until it is changed |
+| `number.owl_routine_duration` | The same for a [routine](#what-plays-when), 300 to begin with |
+| `number.owl_queue_turn` | Seconds an animation in the [queue](#what-plays-when) is played before it is the next one's turn, 300 to begin with |
+| `number.owl_queue_time_limit` | Seconds after which an animation leaves the queue if it was given no limit, 7200 to begin with. `0` means no limit |
 | `text.owl_message` | The text in the speech bubble. Empty means no bubble |
 | `number.owl_message_duration` | Seconds the next message lasts. `0` means until it is changed |
 | `text.owl_personality` | What the pet is like, in at most 255 characters. Nothing happens with it by itself: use it in the prompt when [AI writes the messages](#let-ai-do-the-talking) |
@@ -75,7 +78,7 @@ In the order of the pictures at the top. What they are for is only an idea: the 
 | `repair` | Puts on a hard hat and takes a wrench | An update is available, or a device is offline |
 | `alert` | Is startled | Something needs attention right away |
 
-The rest is the daily life of the pet. Nothing has to happen for these: play one now and then, in any order you like. Both pets are in the last two, whichever of them plays it.
+The rest is the daily life of the pet. Nothing has to happen for these: play one now and then as a [routine](#daily-routine), in any order you like. Both pets are in the last two, whichever of them plays it.
 
 ![The daily life of the barn owl](docs/routine.png)
 
@@ -100,6 +103,26 @@ The rest is the daily life of the pet. Nothing has to happen for these: play one
 | `cuddle` | The husky hugs the owl | Everybody is home |
 | `cuddle_sleep` | The husky sleeps curled around the owl | Night |
 
+## What plays when
+
+A sensor, a script and a person may all want something else from the pet at the same time. So there are three ways to ask for an animation, and no need for priorities:
+
+| | Action | For example | What happens |
+| --- | --- | --- | --- |
+| **Moment** | `play_animation` | Someone walks in | It is played at once, whatever else is going on, and is over after a few seconds |
+| **Queue** | `queue_animation` | The battery of a phone is low | It takes turns with the others in the queue |
+| **Routine** | `play_routine` | The pet reads a book | It is played when nothing in the queue has its turn |
+
+How the queue works:
+
+- An animation is played for five minutes, then it is the next one's turn. After every round the routine has a turn as well, so one long lasting event does not keep the pet busy for hours.
+- A new animation interrupts the routine. If another one from the queue is playing, it is the next.
+- An animation leaves the queue as soon as its `while_on` entity is not on any more, or when its time limit is over, even if it is still waiting.
+- An animation is in the queue only once. Asking for it again just renews its time limit. That keeps the queue short: with four events a round takes at most 25 minutes.
+- The queue survives a restart. What is in it can be seen in the `queue` attribute of the animation entity.
+
+`play_animation` with a duration of `0`, or an animation chosen on a dashboard while `number.owl_animation_duration` is `0`, is shown at once and then stays as the routine.
+
 ## Actions
 
 Automations usually want a duration just for one animation or message. These actions take it directly, so there is no need to change the number entities back and forth.
@@ -122,7 +145,30 @@ data:
   duration: 5
 ```
 
-Both can target the device instead of the entity. Without `duration`, the number entity decides. Messages hold up to 255 characters, and `companion_pet.say` cuts off the rest. Up to about 120 read well on a phone.
+Instead of `duration`, `repeat` plays an animation that many times from beginning to end. A stretch looks best once:
+
+```yaml
+action: companion_pet.play_routine
+target:
+  entity_id: select.owl_animation
+data:
+  animation: stretch
+  repeat: 1
+```
+
+```yaml
+action: companion_pet.queue_animation
+target:
+  entity_id: select.owl_animation
+data:
+  animation: open_window
+  while_on: binary_sensor.high_co2
+  max_duration: 7200
+```
+
+Both `while_on` and `max_duration` are optional. `while_on` can be any entity whose state is `on`, such as a binary sensor, a helper or a schedule. `companion_pet.clear_queue` takes one `animation` out of the queue, or all of them.
+
+All actions can target the device instead of the entity. Without a duration, the number entities decide. Messages hold up to 255 characters, and `companion_pet.say` cuts off the rest. Up to about 120 read well on a phone.
 
 ## Example automations
 
@@ -149,70 +195,68 @@ actions:
       duration: 5
 ```
 
-### Mood
+### React to events
 
-Let one automation decide about everything that lasts, in order of importance. Separate automations would keep overwriting each other.
+One automation can put everything that happens in your home in the queue. To add an event, add its sensor and its animation. For anything more than a simple on or off, create a template binary sensor under **Settings** > **Devices & services** > **Helpers**.
 
 ```yaml
-alias: "Owl: mood"
-mode: restart
+alias: "Owl: events"
+mode: queued
 triggers:
-  - trigger: homeassistant
-    event: start
-  - trigger: time
-    at:
-      - "06:30:00"
-      - "22:30:00"
   - trigger: state
-    entity_id: binary_sensor.migraine_risk
-  - trigger: numeric_state
-    entity_id: sensor.living_room_co2
-    above: 1200
-  - trigger: numeric_state
-    entity_id: sensor.living_room_co2
-    below: 1200
+    entity_id:
+      - binary_sensor.high_co2
+      - binary_sensor.migraine_risk
+      - binary_sensor.phone_battery_low
+    to: "on"
 actions:
-  - choose:
-      - conditions:
-          - condition: time
-            after: "22:30:00"
-            before: "06:30:00"
-        sequence:
-          - action: companion_pet.play_animation
-            target:
-              entity_id: select.owl_animation
-            data:
-              animation: sleep
-              duration: 0
-      - conditions:
-          - condition: numeric_state
-            entity_id: sensor.living_room_co2
-            above: 1200
-        sequence:
-          - action: companion_pet.play_animation
-            target:
-              entity_id: select.owl_animation
-            data:
-              animation: open_window
-              duration: 0
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.migraine_risk
-            state: "on"
-        sequence:
-          - action: companion_pet.play_animation
-            target:
-              entity_id: select.owl_animation
-            data:
-              animation: ice_pack
-              duration: 0
-    default:
-      - action: companion_pet.play_animation
-        target:
-          entity_id: select.owl_animation
-        data:
-          animation: idle
-          duration: 0
+  - action: companion_pet.queue_animation
+    target:
+      entity_id: select.owl_animation
+    data:
+      animation: >
+        {{ {
+          'binary_sensor.high_co2': 'open_window',
+          'binary_sensor.migraine_risk': 'ice_pack',
+          'binary_sensor.phone_battery_low': 'low_battery',
+        }[trigger.entity_id] }}
+      while_on: "{{ trigger.entity_id }}"
+```
+
+### Daily routine
+
+Every quarter of an hour the owl picks something to do, depending on the time of day. Short ones like a stretch are played once, others go on for minutes, and in between it just sits there.
+
+```yaml
+alias: "Owl: daily routine"
+triggers:
+  - trigger: time_pattern
+    minutes: /15
+variables:
+  night:
+    - { animation: sleep, duration: 1000 }
+  morning:
+    - { animation: stretch, repeat: 1 }
+    - { animation: brush_teeth, duration: 60 }
+    - { animation: eat, duration: 300 }
+  day:
+    - { animation: coding, duration: 600 }
+    - { animation: exercise, repeat: 5 }
+    - { animation: read, duration: 600 }
+  evening:
+    - { animation: play, duration: 300 }
+    - { animation: movie, duration: 800 }
+    - { animation: bath, duration: 600 }
+actions:
+  - action: companion_pet.play_routine
+    target:
+      entity_id: select.owl_animation
+    data: >
+      {% set hour = now().hour %}
+      {{ (night if hour >= 23 or hour < 6
+          else morning if hour < 9
+          else day if hour < 17
+          else evening) | random }}
 ```
 
 ### Dress for the weather

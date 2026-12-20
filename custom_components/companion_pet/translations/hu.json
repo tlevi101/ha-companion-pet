@@ -22,6 +22,15 @@
       },
       "message_duration": {
         "name": "Üzenet időtartama"
+      },
+      "queue_duration": {
+        "name": "Sor időkorlátja"
+      },
+      "routine_duration": {
+        "name": "Rutin időtartama"
+      },
+      "turn_duration": {
+        "name": "Váltási idő a sorban"
       }
     },
     "select": {
@@ -88,6 +97,11 @@
       }
     }
   },
+  "exceptions": {
+    "entity_not_found": {
+      "message": "A(z) {entity_id} entitás nem létezik."
+    }
+  },
   "selector": {
     "animation": {
       "options": {
@@ -138,9 +152,19 @@
     }
   },
   "services": {
+    "clear_queue": {
+      "name": "Sor ürítése",
+      "description": "Kiveszi az animációkat a sorból.",
+      "fields": {
+        "animation": {
+          "name": "Animáció",
+          "description": "Csak ezt veszi ki. Ha nincs megadva, az egész sort kiüríti."
+        }
+      }
+    },
     "play_animation": {
       "name": "Animáció lejátszása",
-      "description": "Lejátszik egy animációt, például néhány másodpercig, majd visszatér az előzőhöz.",
+      "description": "Azonnal lejátszik egy animációt, például néhány másodpercig, majd a kisállat folytatja, amit csinált.",
       "fields": {
         "animation": {
           "name": "Animáció",
@@ -148,7 +172,47 @@
         },
         "duration": {
           "name": "Időtartam",
-          "description": "Ennyi másodpercig játssza le, utána visszatér az utolsó, időkorlát nélküli animációhoz. 0 esetén a következő változásig tart. Ha nincs megadva, a kisállat animáció-időtartama érvényes."
+          "description": "Ennyi másodpercig játssza le. 0 esetén a következő változásig tart. Ha nincs megadva, a kisállat animáció-időtartama érvényes."
+        },
+        "repeat": {
+          "name": "Ismétlés",
+          "description": "Hányszor játssza le elejétől a végéig, az időtartam helyett."
+        }
+      }
+    },
+    "play_routine": {
+      "name": "Rutin lejátszása",
+      "description": "Olyankor játszódik, amikor nincs mást mutatni: a sorban álló animációk előrébb vannak. Utána a kisállat visszatér az utolsó, időkorlát nélküli animációjához.",
+      "fields": {
+        "animation": {
+          "name": "Animáció",
+          "description": "A lejátszandó animáció."
+        },
+        "duration": {
+          "name": "Időtartam",
+          "description": "Ennyi másodpercig játssza le, attól számítva, hogy először látszik. 0 esetén a következő rutinig tart. Ha nincs megadva, a kisállat rutin-időtartama érvényes."
+        },
+        "repeat": {
+          "name": "Ismétlés",
+          "description": "Hányszor játssza le elejétől a végéig, az időtartam helyett."
+        }
+      }
+    },
+    "queue_animation": {
+      "name": "Animáció sorba állítása",
+      "description": "A sorba teszi az animációt, ahol a többivel és a rutinnal felváltva játszódik. Egy animáció csak egyszer lehet a sorban.",
+      "fields": {
+        "animation": {
+          "name": "Animáció",
+          "description": "A sorba állítandó animáció."
+        },
+        "while_on": {
+          "name": "Amíg be van kapcsolva",
+          "description": "Az animáció kikerül a sorból, amint ez az entitás már nincs bekapcsolva."
+        },
+        "max_duration": {
+          "name": "Időkorlát",
+          "description": "Ennyi másodperc után mindenképp kikerül a sorból. 0 esetén nincs korlát. Ha nincs megadva, a kisállat sorának időkorlátja érvényes."
         }
       }
     },
